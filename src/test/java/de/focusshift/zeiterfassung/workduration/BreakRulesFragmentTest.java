@@ -43,7 +43,18 @@ class BreakRulesFragmentTest {
     void ensureDeduction() {
         assertThat(render("deduction", Map.of("deduction", "30", "messageKey", "break-deduction")))
             .contains(">-30 Min. autom. Pausenabzug<")
-            .contains("title=\"Fehlende Mindestpause nach ArbZG §4: 30 Minuten bei mehr als 6 Stunden, 45 Minuten bei mehr als 9 Stunden Arbeit. Angerechnet werden erfasste Pausen und Lücken zwischen Zeiteinträgen ab 15 Minuten. Abgezogen wird höchstens so viel, dass die Arbeitszeit nicht unter die Schwelle fällt.\"");
+            .contains("data-testid=\"break-deduction-explanation\"")
+            .contains("Fehlende Mindestpause nach ArbZG §4")
+            .contains("• mehr als 6 Std. Arbeit: 30 Min.")
+            .contains("• mehr als 9 Std. Arbeit: 45 Min.")
+            .contains("Angerechnet werden Pausen und Lücken ab 15 Min.")
+            .contains("Der Abzug senkt die Arbeitszeit nicht unter 6 bzw. 9 Std.")
+            .doesNotContain("title=")
+            // the fragment is rendered within <p>, block elements would close it
+            .doesNotContain("<p")
+            .doesNotContain("<ul")
+            .doesNotContain("<li")
+            .doesNotContain("<div");
     }
 
     @Test
