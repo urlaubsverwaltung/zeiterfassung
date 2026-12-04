@@ -50,9 +50,6 @@
             >
               Montag, 07.10.2024
             </span>
-            <span
-              th:replace="~{fragments/break-rules::violation-icon(${day.breakViolationMessageKey})}"
-            ></span>
             <p class="tabular-nums">
               <span
                 th:if="${day.hoursDelta != '00:00'}"
