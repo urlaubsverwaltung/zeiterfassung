@@ -231,7 +231,7 @@ class TimeEntryControllerTest implements ControllerTest {
         final TimeEntryWeeksPageDto page = (TimeEntryWeeksPageDto) result.getModelAndView().getModel().get("timeEntryWeeksPage");
         assertThat(page.timeEntryWeek().days()).singleElement().satisfies(day -> {
             assertThat(day.hoursWorked()).isEqualTo("07:30");
-            assertThat(day.breakDeduction()).isEqualTo("00:30");
+            assertThat(day.breakDeduction()).isEqualTo("30");
             assertThat(day.breakViolationMessageKey()).isEqualTo("break-violation.hint.daily-and-continuity");
         });
     }

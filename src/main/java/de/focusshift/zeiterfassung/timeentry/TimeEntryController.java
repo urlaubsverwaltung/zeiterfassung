@@ -623,7 +623,7 @@ class TimeEntryController implements HasTimeClock, HasLaunchpad, HasUserSearch {
 
         final String breakDeduction = timeEntryDay.breakDeduction().isZero()
             ? null
-            : durationToTimeString(timeEntryDay.breakDeduction());
+            : String.valueOf(timeEntryDay.breakDeduction().toMinutes());
         final String breakViolationMessageKey = BreakViolationHint.messageKey(timeEntryDay.breakViolations()).orElse(null);
 
         return TimeEntryDayDto.builder()
