@@ -16,14 +16,13 @@ record DetailDayDto(
     boolean hoursDeltaNegative,
     List<DetailDayEntryDto> dayEntries,
     List<DetailDayAbsenceDto> absences,
-    @Nullable String breakDeduction,
-    @Nullable String breakViolationMessageKey
+    @Nullable String breakDeduction
 ) {
 
     DetailDayDto(boolean differentMonth, String dayOfWeek, String dayOfWeekFull, String date, boolean locked,
                  String workedWorkingHours, String shouldWorkingHours, String hoursDelta, boolean hoursDeltaNegative,
                  List<DetailDayEntryDto> dayEntries, List<DetailDayAbsenceDto> absences) {
         this(differentMonth, dayOfWeek, dayOfWeekFull, date, locked, workedWorkingHours, shouldWorkingHours, hoursDelta,
-            hoursDeltaNegative, dayEntries, absences, null, null);
+            hoursDeltaNegative, dayEntries, absences, null);
     }
 }

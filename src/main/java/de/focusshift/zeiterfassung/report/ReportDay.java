@@ -2,7 +2,6 @@ package de.focusshift.zeiterfassung.report;
 
 import de.focusshift.zeiterfassung.timeentry.ShouldWorkingHours;
 import de.focusshift.zeiterfassung.user.UserIdComposite;
-import de.focusshift.zeiterfassung.workduration.BreakViolation;
 import de.focusshift.zeiterfassung.workduration.WorkDuration;
 import de.focusshift.zeiterfassung.workingtime.PlannedWorkingHours;
 import de.focusshift.zeiterfassung.workingtime.WorkingTimeCalendar;
@@ -30,7 +29,6 @@ import static java.util.stream.Collectors.toMap;
  * @param detailDayAbsencesByUser   {@linkplain ReportDayAbsence absences} for all relevant users
  * @param breakDeductionByUser      automatically deducted mandatory break for all relevant users,
  *                                  already subtracted from {@code workDurationByUser}
- * @param breakViolationsByUser     violated break rules for all relevant users
  */
 public record ReportDay(
     LocalDate date,
@@ -39,8 +37,7 @@ public record ReportDay(
     Map<UserIdComposite, List<ReportDayEntry>> reportDayEntriesByUser,
     Map<UserIdComposite, WorkDuration> workDurationByUser,
     Map<UserIdComposite, List<ReportDayAbsence>> detailDayAbsencesByUser,
-    Map<UserIdComposite, Duration> breakDeductionByUser,
-    Map<UserIdComposite, List<BreakViolation>> breakViolationsByUser
+    Map<UserIdComposite, Duration> breakDeductionByUser
 ) implements HasWorkDurationByUser {
 
     public ReportDay(
@@ -51,7 +48,7 @@ public record ReportDay(
         Map<UserIdComposite, WorkDuration> workDurationByUser,
         Map<UserIdComposite, List<ReportDayAbsence>> detailDayAbsencesByUser
     ) {
-        this(date, locked, workingTimeCalendarByUser, reportDayEntriesByUser, workDurationByUser, detailDayAbsencesByUser, Map.of(), Map.of());
+        this(date, locked, workingTimeCalendarByUser, reportDayEntriesByUser, workDurationByUser, detailDayAbsencesByUser, Map.of());
     }
 
     /**
@@ -59,13 +56,6 @@ public record ReportDay(
      */
     public Duration breakDeduction() {
         return breakDeductionByUser.values().stream().reduce(Duration.ZERO, Duration::plus);
-    }
-
-    /**
-     * @return violated break rules of all users
-     */
-    public List<BreakViolation> breakViolations() {
-        return breakViolationsByUser.values().stream().flatMap(Collection::stream).toList();
     }
 
     public List<ReportDayEntry> reportDayEntries() {
