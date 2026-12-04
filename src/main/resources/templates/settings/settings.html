@@ -291,15 +291,6 @@
                   Lege fest ob Pflichtpausen automatisch abgezogen werden
                   sollen.
                 </p>
-                <p class="text-dimmed">
-                  <th:block
-                    th:text="#{settings.automatic-break-deduction.beta-hint}"
-                    >Beta-Hinweis</th:block
-                  >
-                  <a href="mailto:support@focus-shift.de"
-                    >support@focus-shift.de</a
-                  >.
-                </p>
                 <div
                   class="mt-4 rounded border border-yellow-400 bg-yellow-50 p-4 text-sm dark:border-yellow-600 dark:bg-yellow-900/20"
                 >
@@ -319,10 +310,16 @@
                     >
                       Abzug ist kein Nachweis einer Pause
                     </li>
-                    <li
-                      th:text="#{settings.automatic-break-deduction.deactivation-hint}"
-                    >
-                      Deaktivieren wirkt auch auf vergangene Tage
+                    <li>
+                      <th:block
+                        th:text="#{settings.automatic-break-deduction.deactivation-hint}"
+                        >Ab dem Aktivierungsdatum nicht mehr
+                        deaktivierbar</th:block
+                      >
+                      <a
+                        href="mailto:support@focus-shift.de?subject=Automatischer%20Pausenabzug"
+                        >support@focus-shift.de</a
+                      >.
                     </li>
                   </ul>
                 </div>
@@ -335,10 +332,20 @@
                   >
                     <div class="flex gap-2 items-center">
                       <input
+                        th:if="${automaticBreakDeductionIrrevocableSince == null}"
                         type="checkbox"
                         id="automatic-break-deduction-is-active-checkbox"
                         data-testid="automatic-break-deduction-is-active-checkbox"
                         th:field="*{automaticBreakDeductionIsActive}"
+                      />
+                      <!--/* irrevocable: rendered from the persisted settings, disabled fields are not submitted */-->
+                      <input
+                        th:unless="${automaticBreakDeductionIrrevocableSince == null}"
+                        type="checkbox"
+                        id="automatic-break-deduction-is-active-checkbox"
+                        data-testid="automatic-break-deduction-is-active-checkbox"
+                        checked
+                        disabled
                       />
                       <label
                         for="automatic-break-deduction-is-active-checkbox"
@@ -357,6 +364,7 @@
                         ab dem
                       </label>
                       <input
+                        th:if="${automaticBreakDeductionIrrevocableSince == null}"
                         type="date"
                         id="automaticBreakDeductionActiveDate"
                         th:field="*{automaticBreakDeductionActiveDate}"
@@ -364,6 +372,15 @@
                         th:classappend="${hasError ? 'invalid' : ''}"
                         th:aria-invalid="${hasError}"
                         th:aria-message="${hasError ? fieldName + '-error-message' : ''}"
+                      />
+                      <input
+                        th:unless="${automaticBreakDeductionIrrevocableSince == null}"
+                        type="date"
+                        id="automaticBreakDeductionActiveDate"
+                        data-testid="automatic-break-deduction-date-irrevocable"
+                        th:value="${automaticBreakDeductionIrrevocableSince}"
+                        class="xs:w-40"
+                        disabled
                       />
                     </div>
                   </div>

@@ -33,4 +33,16 @@ public record AutomaticBreakDeductionSettings(
     public boolean isDeductionActiveOn(LocalDate date, ZoneId zoneId) {
         return active && enabledDate(zoneId).map(enabledDate -> !date.isBefore(enabledDate)).orElse(false);
     }
+
+    /**
+     * Once the deduction applies, activation and date cannot be changed anymore. Otherwise the working time of past
+     * days would change after their overtime has already been published.
+     *
+     * @param today  the current day
+     * @param zoneId zone to interpret the {@link #enabledTimestamp()} in
+     * @return whether activation and date are fixed
+     */
+    public boolean isIrrevocable(LocalDate today, ZoneId zoneId) {
+        return isDeductionActiveOn(today, zoneId);
+    }
 }
