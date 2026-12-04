@@ -207,7 +207,11 @@
                   th:height="${bottom}"
                   class="report-graph-hover-background cursor-pointer"
                   th:data-date="${day.date}"
-                ></rect>
+                >
+                  <title
+                    th:text="#{report.graph.day.tooltip(${day.workedWorkingHours}, ${day.shouldWorkingHours})}"
+                  ></title>
+                </rect>
                 <g
                   class="pointer-events-none"
                   th:with="

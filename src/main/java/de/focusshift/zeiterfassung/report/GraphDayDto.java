@@ -6,6 +6,8 @@ record GraphDayDto(
     String dayOfWeekFull,
     String date,
     Double hoursWorked,
-    Double hoursWorkedShould
+    Double hoursWorkedShould,
+    String workedWorkingHours,
+    String shouldWorkingHours
 ) {
 }
