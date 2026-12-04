@@ -344,10 +344,12 @@
                         type="checkbox"
                         id="automatic-break-deduction-is-active-checkbox-irrevocable"
                         data-testid="automatic-break-deduction-is-active-checkbox"
+                        aria-labelledby="automatic-break-deduction-is-active-label"
                         checked
                         disabled
                       />
                       <label
+                        id="automatic-break-deduction-is-active-label"
                         for="automatic-break-deduction-is-active-checkbox"
                         th:for="${automaticBreakDeductionIrrevocableSince == null ? 'automatic-break-deduction-is-active-checkbox' : 'automatic-break-deduction-is-active-checkbox-irrevocable'}"
                         th:text="#{settings.automatic-break-deduction.is-active.label}"
@@ -359,6 +361,7 @@
                       class="flex flex-col gap-2 xs:flex-row xs:items-center"
                     >
                       <label
+                        id="automatic-break-deduction-date-label"
                         for="automaticBreakDeductionActiveDate"
                         th:for="${automaticBreakDeductionIrrevocableSince == null ? 'automaticBreakDeductionActiveDate' : 'automaticBreakDeductionActiveDate-irrevocable'}"
                         th:text="#{settings.automatic-break-deduction.date.label}"
@@ -380,6 +383,7 @@
                         type="date"
                         id="automaticBreakDeductionActiveDate-irrevocable"
                         data-testid="automatic-break-deduction-date-irrevocable"
+                        aria-labelledby="automatic-break-deduction-date-label"
                         th:value="${automaticBreakDeductionIrrevocableSince}"
                         class="xs:w-40"
                         disabled
