@@ -20,26 +20,36 @@ class DayOfWeekBannerFragmentTest {
     private final SpringTemplateEngine templateEngine = createTemplateEngine();
 
     @Test
+    void ensureBreakDeductionIsNotPartOfTheStickyBanner() {
+
+        final String html = render("day-of-week-banner", day("00:30", "break-violation.hint.daily"));
+
+        assertThat(html)
+            .contains("data-testid=\"break-violation-hint\"")
+            .doesNotContain("break-deduction");
+    }
+
+    @Test
     void ensureBreakDeductionIsRenderedBelowTheBanner() {
 
-        final String html = render(day("00:30", "break-violation.hint.daily"));
+        final String html = render("day-break-deduction", day("00:30", "break-violation.hint.daily"));
 
-        assertThat(html).contains("inkl. −00:30 autom. Pausenabzug");
-        assertThat(html).contains("data-testid=\"break-violation-hint\"");
-
-        // the deduction must not be part of the banner row, the centered overtime would overlap it
-        final int bannerRowEnd = html.indexOf("translate-y-1 h-1");
-        assertThat(html.indexOf("data-testid=\"break-deduction\"")).isGreaterThan(bannerRowEnd);
+        assertThat(html)
+            .contains("id=\"day-break-deduction-47-FRIDAY\"")
+            .contains("inkl. −00:30 autom. Pausenabzug")
+            .doesNotContain("hidden");
     }
 
     @Test
     void ensureNoBreakDeductionAndNoHint() {
 
-        final String html = render(day(null, null));
+        final TimeEntryDayDto day = day(null, null);
 
-        assertThat(html)
-            .doesNotContain("break-deduction")
-            .doesNotContain("break-violation-hint");
+        assertThat(render("day-of-week-banner", day)).doesNotContain("break-violation-hint");
+        assertThat(render("day-break-deduction", day))
+            .contains("id=\"day-break-deduction-47-FRIDAY\"")
+            .contains("hidden")
+            .doesNotContain("data-testid=\"break-deduction\"");
     }
 
     private static TimeEntryDayDto day(String breakDeduction, String breakViolationMessageKey) {
@@ -58,9 +68,9 @@ class DayOfWeekBannerFragmentTest {
             .build();
     }
 
-    private String render(TimeEntryDayDto day) {
+    private String render(String fragment, TimeEntryDayDto day) {
         final Context context = new Context(Locale.GERMAN, Map.of("calendarWeek", 47, "day", day));
-        return templateEngine.process("timeentries/index", Set.of("day-of-week-banner"), context);
+        return templateEngine.process("timeentries/index", Set.of(fragment), context);
     }
 
     private static SpringTemplateEngine createTemplateEngine() {

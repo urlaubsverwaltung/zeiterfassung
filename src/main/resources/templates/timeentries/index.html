@@ -143,6 +143,15 @@
                 ></template>
               </turbo-stream>
               <turbo-stream
+                th:if="${turboEditedWeek != null}"
+                action="replace"
+                th:target="${'day-break-deduction-'+ turboEditedWeek.calendarWeek + '-' + turboEditedTimeEntry.date.dayOfWeek}"
+              >
+                <template
+                  th:insert="~{::day-break-deduction(${turboEditedWeek.calendarWeek}, ${turboEditedDay})}"
+                ></template>
+              </turbo-stream>
+              <turbo-stream
                 action="replace"
                 th:target="${'time-entry-' + turboEditedTimeEntry.id}"
               >
@@ -167,6 +176,15 @@
               >
                 <template
                   th:insert="~{::day-of-week-banner(${turboEditedWeek.calendarWeek}, ${turboEditedDay})}"
+                ></template>
+              </turbo-stream>
+              <turbo-stream
+                th:if="${turboEditedDay != null}"
+                th:target="${'day-break-deduction-'+ turboEditedWeek.calendarWeek + '-' + turboDeletedTimeEntry.date.dayOfWeek}"
+                action="replace"
+              >
+                <template
+                  th:insert="~{::day-break-deduction(${turboEditedWeek.calendarWeek}, ${turboEditedDay})}"
                 ></template>
               </turbo-stream>
               <turbo-stream
@@ -321,7 +339,9 @@
                               <div
                                 class="relative flex justify-between gap-x-2 flex-wrap text-green-900 text-sm dark:text-emerald-100"
                               >
-                                <h4 class="relative z-10 font-medium flex gap-1">
+                                <h4
+                                  class="relative z-10 font-medium flex gap-1"
+                                >
                                   <span
                                     class="content-center"
                                     th:if="${day.locked}"
@@ -329,7 +349,9 @@
                                     <svg
                                       th:replace="~{icons/lock-keyhole::svg(className='w-4 h-4')}"
                                     />
-                                    <span class="sr-only" th:text="#{date.locked}"
+                                    <span
+                                      class="sr-only"
+                                      th:text="#{date.locked}"
                                       >Gesperrt</span
                                     >
                                   </span>
@@ -393,17 +415,24 @@
                                 th:styleappend="${'width:' + day.hoursWorkedRatio + '%'}"
                               ></div>
                             </div>
-                            <p
-                              th:if="${day.breakDeduction != null}"
-                              class="mt-1 px-4 text-right text-xs text-green-900 dark:text-emerald-100"
-                            >
-                              <span
-                                th:replace="~{fragments/break-rules::deduction(${day.breakDeduction})}"
-                              ></span>
-                            </p>
                           </div>
                           <div class="time-entry-box__controls"></div>
                         </div>
+                      </div>
+                      <div
+                        th:fragment="day-break-deduction(calendarWeek, day)"
+                        th:id="${'day-break-deduction-' + calendarWeek + '-' + day.dayOfWeek}"
+                        class="-mt-3 flex items-center"
+                        th:classappend="${day.breakDeduction == null ? 'hidden' : ''}"
+                      >
+                        <p
+                          class="flex-1 px-4 text-right text-xs text-green-900 dark:text-emerald-100"
+                        >
+                          <span
+                            th:replace="~{fragments/break-rules::deduction(${day.breakDeduction})}"
+                          ></span>
+                        </p>
+                        <div class="time-entry-box__controls"></div>
                       </div>
                       <div
                         th:if="${not #lists.isEmpty(day.absenceEntries)}"
