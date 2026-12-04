@@ -191,13 +191,13 @@ class ReportWeekControllerTest implements ControllerTest {
             5,
             "date-range",
             List.of(
-                new GraphDayDto(false, "M", "Montag", "30.01.2023", 8d, 8d),
-                new GraphDayDto(false, "D", "Dienstag", "31.01.2023", 8d, 8d),
-                new GraphDayDto(true, "M", "Mittwoch", "01.02.2023", 8d, 8d),
-                new GraphDayDto(true, "D", "Donnerstag", "02.02.2023", 8d, 8d),
-                new GraphDayDto(true, "F", "Freitag", "03.02.2023", 8d, 8d),
-                new GraphDayDto(true, "S", "Samstag", "04.02.2023", 0d, 0d),
-                new GraphDayDto(true, "S", "Sonntag", "05.02.2023", 0d, 0d)
+                new GraphDayDto(false, "M", "Montag", "30.01.2023", 8d, 8d, "08:00", "08:00"),
+                new GraphDayDto(false, "D", "Dienstag", "31.01.2023", 8d, 8d, "08:00", "08:00"),
+                new GraphDayDto(true, "M", "Mittwoch", "01.02.2023", 8d, 8d, "08:00", "08:00"),
+                new GraphDayDto(true, "D", "Donnerstag", "02.02.2023", 8d, 8d, "08:00", "08:00"),
+                new GraphDayDto(true, "F", "Freitag", "03.02.2023", 8d, 8d, "08:00", "08:00"),
+                new GraphDayDto(true, "S", "Samstag", "04.02.2023", 0d, 0d, "00:00", "00:00"),
+                new GraphDayDto(true, "S", "Sonntag", "05.02.2023", 0d, 0d, "00:00", "00:00")
             ),
             8d,
             "40:00",
