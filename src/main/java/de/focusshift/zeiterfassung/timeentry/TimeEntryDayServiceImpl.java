@@ -156,13 +156,13 @@ class TimeEntryDayServiceImpl implements TimeEntryDayService {
      */
     private BiFunction<LocalDate, Collection<TimeEntry>, DayWorkDuration> dayWorkDurationCalculator(ZoneId zoneIdPivot) {
 
-        final Function<Collection<TimeEntry>, WorkDuration> workDurationCalculator = workDurationCalculator();
+        final Function<Collection<TimeEntry>, WorkDuration> calculateWorkDuration = workDurationCalculator();
         final AutomaticBreakDeductionSettings breakSettings = automaticBreakDeductionSettingsService.getAutomaticBreakDeductionSettings()
             .orElse(AutomaticBreakDeductionSettings.DISABLED);
 
         return (date, entries) -> {
             // work duration before the deduction, this is what the mandatory break depends on
-            final WorkDuration workDuration = workDurationCalculator.apply(entries);
+            final WorkDuration workDuration = calculateWorkDuration.apply(entries);
 
             final Duration breakDeduction = breakSettings.isDeductionActiveOn(date, zoneIdPivot)
                 ? mandatoryBreakDeductionCalculator.calculateDeduction(workDuration, entries)

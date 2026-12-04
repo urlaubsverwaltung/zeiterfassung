@@ -12,16 +12,20 @@
       th:title="#{${messageKey}}"
       data-testid="break-violation-hint"
     >
-      <svg th:replace="~{icons/triangle-alert::svg(className='w-4 h-4')}"></svg>
+      <svg
+        th:replace="~{icons/triangle-alert::svg(className='w-4 h-4')}"
+        aria-hidden="true"
+      ></svg>
       <span class="sr-only" th:text="#{${messageKey}}"
         >Pausenregel verletzt</span
       >
     </span>
-    <span
+    <!--/* a button to show the tooltip on keyboard focus, too */-->
+    <button
       th:fragment="deduction(deduction, messageKey)"
       th:if="${deduction != null}"
-      class="inline-block cursor-help"
-      tabindex="0"
+      type="button"
+      class="inline-block cursor-help text-left"
       data-testid="break-deduction"
     >
       <span
@@ -62,6 +66,6 @@
           Der Abzug senkt die Arbeitszeit nicht unter 6 bzw. 9 Std.
         </span>
       </z-tooltip>
-    </span>
+    </button>
   </body>
 </html>

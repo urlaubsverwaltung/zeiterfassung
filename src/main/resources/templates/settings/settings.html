@@ -342,13 +342,14 @@
                       <input
                         th:unless="${automaticBreakDeductionIrrevocableSince == null}"
                         type="checkbox"
-                        id="automatic-break-deduction-is-active-checkbox"
+                        id="automatic-break-deduction-is-active-checkbox-irrevocable"
                         data-testid="automatic-break-deduction-is-active-checkbox"
                         checked
                         disabled
                       />
                       <label
                         for="automatic-break-deduction-is-active-checkbox"
+                        th:for="${automaticBreakDeductionIrrevocableSince == null ? 'automatic-break-deduction-is-active-checkbox' : 'automatic-break-deduction-is-active-checkbox-irrevocable'}"
                         th:text="#{settings.automatic-break-deduction.is-active.label}"
                       >
                         Automatischen Abzug aktivieren
@@ -359,6 +360,7 @@
                     >
                       <label
                         for="automaticBreakDeductionActiveDate"
+                        th:for="${automaticBreakDeductionIrrevocableSince == null ? 'automaticBreakDeductionActiveDate' : 'automaticBreakDeductionActiveDate-irrevocable'}"
                         th:text="#{settings.automatic-break-deduction.date.label}"
                       >
                         ab dem
@@ -376,7 +378,7 @@
                       <input
                         th:unless="${automaticBreakDeductionIrrevocableSince == null}"
                         type="date"
-                        id="automaticBreakDeductionActiveDate"
+                        id="automaticBreakDeductionActiveDate-irrevocable"
                         data-testid="automatic-break-deduction-date-irrevocable"
                         th:value="${automaticBreakDeductionIrrevocableSince}"
                         class="xs:w-40"
