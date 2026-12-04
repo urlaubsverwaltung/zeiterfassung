@@ -41,9 +41,15 @@ class BreakRulesFragmentTest {
 
     @Test
     void ensureDeduction() {
-        assertThat(render("deduction", Map.of("deduction", "00:30")))
-            .contains("inkl. −00:30 autom. Pausenabzug")
+        assertThat(render("deduction", Map.of("deduction", "30", "messageKey", "break-deduction")))
+            .contains(">-30 Min. autom. Pausenabzug<")
             .contains("title=\"Fehlende Mindestpause nach ArbZG §4: 30 Minuten bei mehr als 6 Stunden, 45 Minuten bei mehr als 9 Stunden Arbeit. Angerechnet werden erfasste Pausen und Lücken zwischen Zeiteinträgen ab 15 Minuten. Abgezogen wird höchstens so viel, dass die Arbeitszeit nicht unter die Schwelle fällt.\"");
+    }
+
+    @Test
+    void ensureTotalDeductionInHoursAndMinutes() {
+        assertThat(render("deduction", Map.of("deduction", "05:00", "messageKey", "break-deduction.total")))
+            .contains(">-05:00 autom. Pausenabzug<");
     }
 
     @Test
@@ -51,6 +57,7 @@ class BreakRulesFragmentTest {
 
         final Map<String, Object> variables = new HashMap<>();
         variables.put("deduction", null);
+        variables.put("messageKey", "break-deduction");
 
         assertThat(render("deduction", variables)).doesNotContain("break-deduction");
     }

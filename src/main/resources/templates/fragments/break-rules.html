@@ -18,14 +18,14 @@
       >
     </span>
     <span
-      th:fragment="deduction(deduction)"
+      th:fragment="deduction(deduction, messageKey)"
       th:if="${deduction != null}"
       class="tabular-nums cursor-help underline decoration-dotted underline-offset-2"
-      th:text="#{break-deduction.included(${deduction})}"
+      th:text="#{${messageKey}(${deduction})}"
       th:title="#{break-deduction.explanation}"
       data-testid="break-deduction"
     >
-      inkl. −00:30 Pausenabzug
+      -30 Min. autom. Pausenabzug
     </span>
   </body>
 </html>

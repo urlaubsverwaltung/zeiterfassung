@@ -442,7 +442,7 @@
                           class="flex-1 px-4 text-right text-xs text-green-900 dark:text-emerald-100"
                         >
                           <span
-                            th:replace="~{fragments/break-rules::deduction(${day.breakDeduction})}"
+                            th:replace="~{fragments/break-rules::deduction(${day.breakDeduction}, 'break-deduction')}"
                           ></span>
                         </p>
                         <div class="time-entry-box__controls"></div>

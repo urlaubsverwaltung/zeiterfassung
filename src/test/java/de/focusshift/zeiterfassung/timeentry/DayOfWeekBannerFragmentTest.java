@@ -22,7 +22,7 @@ class DayOfWeekBannerFragmentTest {
     @Test
     void ensureBreakDeductionIsNotPartOfTheStickyBanner() {
 
-        final String html = render("day-of-week-banner", day("00:30", "break-violation.hint.daily"));
+        final String html = render("day-of-week-banner", day("30", "break-violation.hint.daily"));
 
         assertThat(html)
             .contains("data-testid=\"break-violation-hint\"")
@@ -47,11 +47,11 @@ class DayOfWeekBannerFragmentTest {
     @Test
     void ensureBreakDeductionIsRenderedBelowTheBanner() {
 
-        final String html = render("day-break-deduction", day("00:30", "break-violation.hint.daily"));
+        final String html = render("day-break-deduction", day("30", "break-violation.hint.daily"));
 
         assertThat(html)
             .contains("id=\"day-break-deduction-47-FRIDAY\"")
-            .contains("inkl. −00:30 autom. Pausenabzug")
+            .contains(">-30 Min. autom. Pausenabzug<")
             .doesNotContain("hidden");
     }
 
