@@ -30,7 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -86,7 +86,45 @@ class SettingsControllerTest implements ControllerTest {
             true,
             "42",
             true,
-            subtractBreakFeatureDate
+            subtractBreakFeatureDate,
+            false,
+            null,
+            false
+        );
+
+        perform(get("/settings"))
+            .andExpect(status().isOk())
+            .andExpect(model().attribute("settings", expectedSettingsDto));
+    }
+
+    @Test
+    void ensureGetSettingsContainsAutomaticBreakDeductionSettings() throws Exception {
+
+        final FederalStateSettings federalStateSettings = new FederalStateSettings(FederalState.NONE, false);
+        final LockTimeEntriesSettings lockTimeEntriesSettings = new LockTimeEntriesSettings(false, -1);
+
+        final Instant automaticBreakFeatureTimestamp = Instant.now();
+        final ZoneId berlin = ZoneId.of("Europe/Berlin");
+        final LocalDate automaticBreakFeatureDate = automaticBreakFeatureTimestamp.atZone(berlin).toLocalDate();
+        final AutomaticBreakDeductionSettings automaticBreakDeductionSettings =
+            new AutomaticBreakDeductionSettings(true, Optional.of(automaticBreakFeatureTimestamp), true);
+
+        when(settingsService.getFederalStateSettings()).thenReturn(federalStateSettings);
+        when(settingsService.getLockTimeEntriesSettings()).thenReturn(lockTimeEntriesSettings);
+        when(settingsService.getSubtractBreakFromTimeEntrySettings()).thenReturn(Optional.empty());
+        when(settingsService.getAutomaticBreakDeductionSettings()).thenReturn(Optional.of(automaticBreakDeductionSettings));
+        when(userSettingsProvider.zoneId()).thenReturn(berlin);
+
+        final SettingsDto expectedSettingsDto = new SettingsDto(
+            FederalState.NONE,
+            false,
+            false,
+            null,
+            null,
+            null,
+            true,
+            automaticBreakFeatureDate,
+            true
         );
 
         perform(get("/settings"))
@@ -129,7 +167,10 @@ class SettingsControllerTest implements ControllerTest {
             false,
             null,
             null,
-            null
+            null,
+            false,
+            null,
+            false
         );
 
         perform(get("/settings"))
@@ -146,6 +187,9 @@ class SettingsControllerTest implements ControllerTest {
             true,
             "-1",
             false,
+            null,
+            null,
+            null,
             null
         );
 
@@ -167,7 +211,9 @@ class SettingsControllerTest implements ControllerTest {
             .andExpect(status().isUnprocessableContent())
             .andExpect(view().name("settings/settings"));
 
-        verifyNoInteractions(settingsService);
+        // only read, nothing persisted
+        verify(settingsService).getAutomaticBreakDeductionSettings();
+        verifyNoMoreInteractions(settingsService);
     }
 
     @Test
@@ -181,7 +227,10 @@ class SettingsControllerTest implements ControllerTest {
             true,
             "42",
             true,
-            LocalDate.parse("2025-05-30")
+            LocalDate.parse("2025-05-30"),
+            null,
+            null,
+            null
         );
 
         perform(post("/settings")
@@ -197,7 +246,9 @@ class SettingsControllerTest implements ControllerTest {
             .andExpect(model().attribute("settings", expectedSettingsDto))
             .andExpect(view().name("settings/settings"));
 
-        verifyNoInteractions(settingsService);
+        // only read, nothing persisted
+        verify(settingsService).getAutomaticBreakDeductionSettings();
+        verifyNoMoreInteractions(settingsService);
     }
 
     @Test
@@ -220,6 +271,129 @@ class SettingsControllerTest implements ControllerTest {
         verify(settingsService).updateFederalStateSettings(FederalState.NONE, false);
         verify(settingsService).updateLockTimeEntriesSettings(true, 42);
         verify(settingsService).updateSubtractBreakFromTimeEntrySettings(true, LocalDate.parse("2025-05-30").atStartOfDay().toInstant(UTC));
+    }
+
+    @Test
+    void ensureUpdateSettingsSavesAutomaticBreakDeductionSettings() throws Exception {
+
+        when(userSettingsProvider.zoneId()).thenReturn(UTC);
+
+        perform(post("/settings")
+            .param("federalState", "NONE")
+            .param("worksOnPublicHoliday", "false")
+            .param("lockingIsActive", "false")
+            .param("automaticBreakDeductionIsActive", "true")
+            .param("automaticBreakDeductionActiveDate", "2025-05-30")
+            .param("breakViolationHintsActive", "true")
+        )
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/settings"));
+
+        verify(settingsService).updateAutomaticBreakDeductionSettings(true, LocalDate.parse("2025-05-30").atStartOfDay().toInstant(UTC), true);
+    }
+
+    @Test
+    void ensureUpdateSettingsDisablesAutomaticBreakDeductionWhenParametersAreMissing() throws Exception {
+
+        perform(post("/settings")
+            .param("federalState", "NONE")
+            .param("worksOnPublicHoliday", "false")
+            .param("lockingIsActive", "false")
+        )
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/settings"));
+
+        verify(settingsService).updateAutomaticBreakDeductionSettings(false, null, false);
+    }
+
+    // fixed clock: 2025-05-30 in UTC
+    private static final Instant ENABLED_YESTERDAY = Instant.parse("2025-05-29T00:00:00Z");
+    private static final Instant ENABLED_TOMORROW = Instant.parse("2025-05-31T00:00:00Z");
+
+    @Test
+    void ensureGetSettingsMarksIrrevocableAutomaticBreakDeduction() throws Exception {
+
+        when(settingsService.getFederalStateSettings()).thenReturn(new FederalStateSettings(FederalState.NONE, false));
+        when(settingsService.getLockTimeEntriesSettings()).thenReturn(new LockTimeEntriesSettings(false, -1));
+        when(settingsService.getAutomaticBreakDeductionSettings())
+            .thenReturn(Optional.of(new AutomaticBreakDeductionSettings(true, Optional.of(ENABLED_YESTERDAY), false)));
+        when(userSettingsProvider.zoneId()).thenReturn(UTC);
+
+        perform(get("/settings"))
+            .andExpect(status().isOk())
+            .andExpect(model().attribute("automaticBreakDeductionIrrevocableSince", LocalDate.parse("2025-05-29")));
+    }
+
+    @Test
+    void ensureGetSettingsDoesNotMarkAutomaticBreakDeductionBeforeItsDate() throws Exception {
+
+        when(settingsService.getFederalStateSettings()).thenReturn(new FederalStateSettings(FederalState.NONE, false));
+        when(settingsService.getLockTimeEntriesSettings()).thenReturn(new LockTimeEntriesSettings(false, -1));
+        when(settingsService.getAutomaticBreakDeductionSettings())
+            .thenReturn(Optional.of(new AutomaticBreakDeductionSettings(true, Optional.of(ENABLED_TOMORROW), false)));
+        when(userSettingsProvider.zoneId()).thenReturn(UTC);
+
+        perform(get("/settings"))
+            .andExpect(status().isOk())
+            .andExpect(model().attribute("automaticBreakDeductionIrrevocableSince", (Object) null));
+    }
+
+    @Test
+    void ensureUpdateSettingsKeepsIrrevocableAutomaticBreakDeduction() throws Exception {
+
+        when(settingsService.getAutomaticBreakDeductionSettings())
+            .thenReturn(Optional.of(new AutomaticBreakDeductionSettings(true, Optional.of(ENABLED_YESTERDAY), false)));
+        when(userSettingsProvider.zoneId()).thenReturn(UTC);
+
+        // the disabled checkbox and date are not submitted
+        perform(post("/settings")
+            .param("federalState", "NONE")
+            .param("worksOnPublicHoliday", "false")
+            .param("lockingIsActive", "false")
+            .param("breakViolationHintsActive", "true")
+        )
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/settings"));
+
+        verify(settingsService).updateAutomaticBreakDeductionSettings(true, ENABLED_YESTERDAY, true);
+    }
+
+    @Test
+    void ensureUpdateSettingsIgnoresChangesOfIrrevocableAutomaticBreakDeduction() throws Exception {
+
+        when(settingsService.getAutomaticBreakDeductionSettings())
+            .thenReturn(Optional.of(new AutomaticBreakDeductionSettings(true, Optional.of(ENABLED_YESTERDAY), false)));
+        when(userSettingsProvider.zoneId()).thenReturn(UTC);
+
+        perform(post("/settings")
+            .param("federalState", "NONE")
+            .param("worksOnPublicHoliday", "false")
+            .param("lockingIsActive", "false")
+            .param("automaticBreakDeductionIsActive", "false")
+            .param("automaticBreakDeductionActiveDate", "2025-06-30")
+        )
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/settings"));
+
+        verify(settingsService).updateAutomaticBreakDeductionSettings(true, ENABLED_YESTERDAY, false);
+    }
+
+    @Test
+    void ensureUpdateSettingsDeactivatesAutomaticBreakDeductionBeforeItsDate() throws Exception {
+
+        when(settingsService.getAutomaticBreakDeductionSettings())
+            .thenReturn(Optional.of(new AutomaticBreakDeductionSettings(true, Optional.of(ENABLED_TOMORROW), false)));
+        when(userSettingsProvider.zoneId()).thenReturn(UTC);
+
+        perform(post("/settings")
+            .param("federalState", "NONE")
+            .param("worksOnPublicHoliday", "false")
+            .param("lockingIsActive", "false")
+        )
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/settings"));
+
+        verify(settingsService).updateAutomaticBreakDeductionSettings(false, null, false);
     }
 
     @ParameterizedTest
