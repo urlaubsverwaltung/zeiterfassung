@@ -122,6 +122,32 @@ class ReportCsvServiceTest {
     }
 
     @Test
+    void ensureWeekReportCsvEscapesUserInput() {
+
+        mockDateFormatter("dd.MM.yyyy");
+
+        final UserLocalId batmanLocalId = new UserLocalId(1L);
+        final UserIdComposite batmanIdComposite = new UserIdComposite(new UserId("batman"), batmanLocalId);
+        final User batman = new User(batmanIdComposite, "=Bruce", "Wayne", new EMailAddress("batman@example.org"), Set.of());
+
+        final ZonedDateTime from = ZonedDateTime.of(LocalDateTime.of(2021, 1, 4, 10, 0), ZONE_ID_BERLIN);
+        final ZonedDateTime to = ZonedDateTime.of(LocalDateTime.of(2021, 1, 4, 10, 30), ZONE_ID_BERLIN);
+        final ReportDayEntry reportDayEntry = new ReportDayEntry(null, batman, "Meeting; \"customer\"\nA", from, to, new WorkDuration(Duration.ofMinutes(30)), false);
+        final ReportDay reportDay = new ReportDay(LocalDate.of(2021, 1, 4), false, Map.of(), Map.of(batmanIdComposite, List.of(reportDayEntry)), Map.of(), Map.of());
+
+        when(reportService.getReportWeek(Year.of(2021), 1, List.of(batmanLocalId)))
+            .thenReturn(new ReportWeek(LocalDate.of(2020, 12, 28), List.of(reportDay)));
+
+        final StringWriter stringWriter = new StringWriter();
+        sut.writeWeekReportCsv(Year.of(2021), 1, Locale.GERMAN, batmanLocalId, new PrintWriter(stringWriter));
+
+        assertThat(stringWriter.toString()).endsWith("""
+            04.01.2021;'=Bruce;Wayne;10:00;10:30;0,500;"Meeting; ""customer""
+            A";false
+            """);
+    }
+
+    @Test
     void ensureWeekReportCsvContainsSummarizedInfoPerDay() {
 
         mockDateFormatter("dd.MM.yyyy");
