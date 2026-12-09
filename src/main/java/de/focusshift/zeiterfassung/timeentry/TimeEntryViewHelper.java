@@ -108,7 +108,8 @@ public class TimeEntryViewHelper {
         final ZonedDateTime start = dto.getStart() == null ? null : ZonedDateTime.of(LocalDateTime.of(dto.getDate(), dto.getStart()), zoneId);
         final ZonedDateTime end = getEndDate(dto, zoneId);
 
-        final boolean timespanLocked = timeEntryLockService.isTimespanLocked(start, end);
+        // the persisted entry must not leave a locked day either, not only the new timespan must be unlocked
+        final boolean timespanLocked = timeEntryLockService.isLocked(timeEntry.start()) || timeEntryLockService.isTimespanLocked(start, end);
         if (timespanLocked && !timeEntryLockService.isUserAllowedToBypassLock(currentUser.getRoles())) {
             LOG.info("Updating TimeEntry is not allowed since currentUser is not privileged to bypass timespan lock.");
             bindingResult.reject("time-entry.validation.timespan.locked");
