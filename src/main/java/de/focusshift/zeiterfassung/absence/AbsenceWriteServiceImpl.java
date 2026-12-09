@@ -10,9 +10,12 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.EnumSet;
 import java.util.Optional;
+import java.util.Set;
 
 import static java.lang.invoke.MethodHandles.lookup;
+import static de.focusshift.zeiterfassung.absence.AbsenceTypeCategory.SICK;
 import static java.time.ZoneOffset.UTC;
 import static org.slf4j.LoggerFactory.getLogger;
 
@@ -122,8 +125,16 @@ class AbsenceWriteServiceImpl implements AbsenceWriteService {
         return true;
     }
 
+    /**
+     * Sick notes and applications are numbered independently in urlaubsverwaltung, so the same sourceId exists once
+     * for a sick note and once for an application. An application may change its category on update, a sick note never
+     * becomes an application.
+     */
     private Optional<AbsenceWriteEntity> findEntity(AbsenceWrite absence) {
-        return repository.findBySourceId(absence.sourceId());
+        final Set<AbsenceTypeCategory> categories = absence.absenceTypeCategory() == SICK
+            ? EnumSet.of(SICK)
+            : EnumSet.complementOf(EnumSet.of(SICK));
+        return repository.findBySourceIdAndType_CategoryIn(absence.sourceId(), categories);
     }
 
     private static void setEntityFields(AbsenceWriteEntity entity, AbsenceWrite absence) {
