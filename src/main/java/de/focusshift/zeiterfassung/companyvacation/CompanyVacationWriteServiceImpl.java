@@ -2,9 +2,9 @@ package de.focusshift.zeiterfassung.companyvacation;
 
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.Optional;
 
 import static java.lang.invoke.MethodHandles.lookup;
 import static org.slf4j.LoggerFactory.getLogger;
@@ -21,33 +21,25 @@ class CompanyVacationWriteServiceImpl implements CompanyVacationWriteService {
     }
 
     @Override
+    @Transactional
     public void addOrUpdateCompanyVacation(Instant createdAt, CompanyVacationWrite companyVacation) {
-        final Optional<CompanyVacationEntity> existing = repository.findBySourceIdAndStartInSameYearAsCreatedAt(companyVacation.sourceId(), createdAt);
+        // urlaubsverwaltung publishes the next run of closed days of the year with the same sourceId, which replaces
+        // the previous one. Replacing also removes copies of a run over the new year that were stored more than once.
+        repository.deleteBySourceIdAndStartInSameYearAsCreatedAt(companyVacation.sourceId(), createdAt);
 
-        if (existing.isPresent()) {
-            // urlaubsverwaltung publishes the next run of closed days of the year with the same sourceId
-            final CompanyVacationEntity entity = existing.get();
-            entity.setStartDate(companyVacation.startDate());
-            entity.setEndDate(companyVacation.endDate());
-            entity.setDayLength(companyVacation.dayLength());
+        final CompanyVacationEntity entity = new CompanyVacationEntity();
+        entity.setSourceId(companyVacation.sourceId());
+        entity.setStartDate(companyVacation.startDate());
+        entity.setEndDate(companyVacation.endDate());
+        entity.setDayLength(companyVacation.dayLength());
 
-            final CompanyVacationEntity savedCompanyVacation = repository.save(entity);
-            LOG.info("successfully updated company vacation in database. sourceId={}", savedCompanyVacation.getSourceId());
-        } else {
-            final CompanyVacationEntity entity = new CompanyVacationEntity();
-            entity.setSourceId(companyVacation.sourceId());
-            entity.setStartDate(companyVacation.startDate());
-            entity.setEndDate(companyVacation.endDate());
-            entity.setDayLength(companyVacation.dayLength());
-
-            final CompanyVacationEntity savedCompanyVacation = repository.save(entity);
-            LOG.info("successfully added company vacation in database. sourceId={}", savedCompanyVacation.getSourceId());
-        }
+        final CompanyVacationEntity savedCompanyVacation = repository.save(entity);
+        LOG.info("successfully saved company vacation in database. sourceId={}", savedCompanyVacation.getSourceId());
     }
 
     @Override
     public void deleteCompanyVacation(Instant createdAt, String sourceId) {
-        final boolean deleted = repository.deleteBySourceIdAndStartInSameYearAsCreatedAt(sourceId, createdAt) == 1;
+        final boolean deleted = repository.deleteBySourceIdAndStartInSameYearAsCreatedAt(sourceId, createdAt) > 0;
 
         if (deleted) {
             LOG.info("successfully deleted company vacation. sourceId={}", sourceId);

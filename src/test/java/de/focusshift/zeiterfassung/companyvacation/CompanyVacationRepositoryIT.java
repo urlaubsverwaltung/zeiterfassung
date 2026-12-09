@@ -60,36 +60,18 @@ class CompanyVacationRepositoryIT extends SingleTenantTestContainersBase {
     }
 
     @Test
-    void findBySourceIdAndStartInSameYearAsCreatedAt() {
-        final String sameSourceId = "sameSourceId";
-
-        final CompanyVacationEntity companyVacationIn2025 = companyVacation("2025-07-29T00:00:00.000Z", "2025-07-29T00:00:00.000Z");
-        companyVacationIn2025.setSourceId(sameSourceId);
-        final CompanyVacationEntity companyVacationIn2026 = companyVacation("2026-07-29T00:00:00.000Z", "2026-07-29T00:00:00.000Z");
-        companyVacationIn2026.setSourceId(sameSourceId);
-
-        when(tenantContextHolder.getCurrentTenantId()).thenReturn(Optional.of(TENANT_ID));
-
-        sut.saveAll(List.of(companyVacationIn2025, companyVacationIn2026));
-
-        final Instant createdAt = Instant.parse("2026-07-20T00:00:00.000Z");
-        final Optional<CompanyVacationEntity> allCompanyVacationsInTheYearOfCreatedAt = sut.findBySourceIdAndStartInSameYearAsCreatedAt(sameSourceId, createdAt);
-        assertThat(allCompanyVacationsInTheYearOfCreatedAt)
-            .isPresent()
-            .contains(companyVacationIn2026);
-    }
-
-    @Test
-    void findBySourceIdAndStartInSameYearAsCreatedAtFindsRunOverTheNewYear() {
+    void deleteBySourceIdAndStartInSameYearAsCreatedAtDeletesRunsOverTheNewYear() {
 
         final CompanyVacationEntity overNewYear = companyVacation("2025-12-24T00:00:00.000Z", "2026-01-02T00:00:00.000Z");
+        final CompanyVacationEntity copy = companyVacation("2025-12-24T00:00:00.000Z", "2026-01-02T00:00:00.000Z");
+        copy.setSourceId(overNewYear.getSourceId());
 
         when(tenantContextHolder.getCurrentTenantId()).thenReturn(Optional.of(TENANT_ID));
 
-        sut.save(overNewYear);
+        sut.saveAll(List.of(overNewYear, copy));
 
-        assertThat(sut.findBySourceIdAndStartInSameYearAsCreatedAt(overNewYear.getSourceId(), Instant.parse("2025-12-05T10:15:30.000Z")))
-            .contains(overNewYear);
+        assertThat(sut.deleteBySourceIdAndStartInSameYearAsCreatedAt(overNewYear.getSourceId(), Instant.parse("2025-12-05T10:15:30.000Z")))
+            .isEqualTo(2);
     }
 
     @Test
