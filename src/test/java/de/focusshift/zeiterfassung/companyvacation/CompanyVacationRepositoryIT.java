@@ -60,7 +60,7 @@ class CompanyVacationRepositoryIT extends SingleTenantTestContainersBase {
     }
 
     @Test
-    void deleteBySourceIdAndStartDateGreaterThanEqualAndStartDateLessThanDeletesRunsOverTheNewYear() {
+    void deleteBySourceIdAndStartDateGreaterThanEqualDeletesRunsOverTheNewYear() {
 
         // 24 December 2025 to 2 January 2026 in Berlin
         final CompanyVacationEntity overNewYear = companyVacation("2025-12-23T23:00:00.000Z", "2026-01-01T23:00:00.000Z");
@@ -71,34 +71,43 @@ class CompanyVacationRepositoryIT extends SingleTenantTestContainersBase {
 
         sut.saveAll(List.of(overNewYear, copy));
 
-        // 2025 in Berlin
-        assertThat(sut.deleteBySourceIdAndStartDateGreaterThanEqualAndStartDateLessThan(overNewYear.getSourceId(),
-            Instant.parse("2024-12-31T23:00:00.000Z"), Instant.parse("2025-12-31T23:00:00.000Z")))
+        assertThat(sut.deleteBySourceIdAndStartDateGreaterThanEqual(overNewYear.getSourceId(), Instant.parse("2024-12-31T23:00:00.000Z")))
             .isEqualTo(2);
     }
 
     @Test
-    void deleteBySourceIdAndStartDateGreaterThanEqualAndStartDateLessThanDeletesOnlyTheYear() {
+    void deleteBySourceIdAndStartDateGreaterThanEqualKeepsTheYearsBefore() {
         final String sameSourceId = "sameSourceId";
-        // 24 December 2026, 1 January 2027 and 1 January 2028 in Berlin
+        // 24 December 2026 and 1 January 2027 in Berlin
         final CompanyVacationEntity christmasEve = companyVacation("2026-12-23T23:00:00.000Z", "2026-12-23T23:00:00.000Z");
         christmasEve.setSourceId(sameSourceId);
         final CompanyVacationEntity newYear = companyVacation("2026-12-31T23:00:00.000Z", "2026-12-31T23:00:00.000Z");
         newYear.setSourceId(sameSourceId);
-        final CompanyVacationEntity nextNewYear = companyVacation("2027-12-31T23:00:00.000Z", "2027-12-31T23:00:00.000Z");
-        nextNewYear.setSourceId(sameSourceId);
 
         when(tenantContextHolder.getCurrentTenantId()).thenReturn(Optional.of(TENANT_ID));
 
-        sut.saveAll(List.of(christmasEve, newYear, nextNewYear));
+        sut.saveAll(List.of(christmasEve, newYear));
 
-        // 2027 in Berlin
-        assertThat(sut.deleteBySourceIdAndStartDateGreaterThanEqualAndStartDateLessThan(sameSourceId,
-            Instant.parse("2026-12-31T23:00:00.000Z"), Instant.parse("2027-12-31T23:00:00.000Z")))
+        // 1 January 2027 in Berlin
+        assertThat(sut.deleteBySourceIdAndStartDateGreaterThanEqual(sameSourceId, Instant.parse("2026-12-31T23:00:00.000Z")))
             .isEqualTo(1);
 
         assertThat(sut.findAll()).extracting(CompanyVacationEntity::getStartDate)
-            .containsExactlyInAnyOrder(Instant.parse("2026-12-23T23:00:00.000Z"), Instant.parse("2027-12-31T23:00:00.000Z"));
+            .containsExactly(Instant.parse("2026-12-23T23:00:00.000Z"));
+    }
+
+    @Test
+    void deleteBySourceIdAndStartDateGreaterThanEqualDeletesTheNextYear() {
+        // 2 to 6 February 2027 in Berlin
+        final CompanyVacationEntity companyVacationIn2027 = companyVacation("2027-02-01T23:00:00.000Z", "2027-02-05T23:00:00.000Z");
+
+        when(tenantContextHolder.getCurrentTenantId()).thenReturn(Optional.of(TENANT_ID));
+
+        sut.save(companyVacationIn2027);
+
+        // 1 January 2026 in Berlin
+        assertThat(sut.deleteBySourceIdAndStartDateGreaterThanEqual(companyVacationIn2027.getSourceId(), Instant.parse("2025-12-31T23:00:00.000Z")))
+            .isEqualTo(1);
     }
 
     private static CompanyVacationEntity companyVacation(String start, String end) {

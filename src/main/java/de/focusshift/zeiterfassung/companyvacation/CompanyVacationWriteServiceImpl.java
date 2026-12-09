@@ -30,7 +30,8 @@ class CompanyVacationWriteServiceImpl implements CompanyVacationWriteService {
     public void addOrUpdateCompanyVacation(Instant createdAt, CompanyVacationWrite companyVacation) {
         // urlaubsverwaltung publishes the next run of closed days of the year with the same sourceId, which replaces
         // the previous one. Replacing also removes copies of a run over the new year that were stored more than once.
-        deleteStartingInYearOf(createdAt, companyVacation.sourceId());
+        // Rows starting before the year of createdAt are kept as history: urlaubsverwaltung no longer publishes them.
+        repository.deleteBySourceIdAndStartDateGreaterThanEqual(companyVacation.sourceId(), startOfYear(createdAt));
 
         final CompanyVacationEntity entity = new CompanyVacationEntity();
         entity.setSourceId(companyVacation.sourceId());
@@ -44,7 +45,7 @@ class CompanyVacationWriteServiceImpl implements CompanyVacationWriteService {
 
     @Override
     public void deleteCompanyVacation(Instant createdAt, String sourceId) {
-        final boolean deleted = deleteStartingInYearOf(createdAt, sourceId) > 0;
+        final boolean deleted = repository.deleteBySourceIdAndStartDateGreaterThanEqual(sourceId, startOfYear(createdAt)) > 0;
 
         if (deleted) {
             LOG.info("successfully deleted company vacation. sourceId={}", sourceId);
@@ -54,13 +55,10 @@ class CompanyVacationWriteServiceImpl implements CompanyVacationWriteService {
     }
 
     /**
-     * The year in the zone of the closed days, not of the database: 1 January is stored as 31 December 23:00 UTC.
+     * In the zone of the closed days, not of the database: 1 January is stored as 31 December 23:00 UTC.
      */
-    private long deleteStartingInYearOf(Instant createdAt, String sourceId) {
+    private Instant startOfYear(Instant createdAt) {
         final ZoneId zoneId = userSettingsProvider.zoneId();
-        final Year year = Year.from(createdAt.atZone(zoneId));
-        final Instant from = year.atDay(1).atStartOfDay(zoneId).toInstant();
-        final Instant toExclusive = year.plusYears(1).atDay(1).atStartOfDay(zoneId).toInstant();
-        return repository.deleteBySourceIdAndStartDateGreaterThanEqualAndStartDateLessThan(sourceId, from, toExclusive);
+        return Year.from(createdAt.atZone(zoneId)).atDay(1).atStartOfDay(zoneId).toInstant();
     }
 }
