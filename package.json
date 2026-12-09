@@ -49,7 +49,7 @@
     "lint-staged": "17.6.3",
     "postcss": "8.5.34",
     "postcss-cli": "12.0.0",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "rimraf": "6.1.4",
     "rollup": "4.70.0",
     "rollup-plugin-esbuild": "6.2.1",
