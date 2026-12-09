@@ -9,7 +9,7 @@ import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended"
 import tsParser from "@typescript-eslint/parser";
 
 export default defineConfig(
-  globalIgnores(["target"]),
+  globalIgnores(["target", ".claude"]),
 
   eslint.configs.recommended,
   tseslint.configs.recommended,
