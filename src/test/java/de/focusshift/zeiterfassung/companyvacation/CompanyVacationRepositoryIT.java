@@ -60,7 +60,7 @@ class CompanyVacationRepositoryIT extends SingleTenantTestContainersBase {
     }
 
     @Test
-    void findBySourceIdAndStartAndEndInSameYearAsCreatedAt() {
+    void findBySourceIdAndStartInSameYearAsCreatedAt() {
         final String sameSourceId = "sameSourceId";
 
         final CompanyVacationEntity companyVacationIn2025 = companyVacation("2025-07-29T00:00:00.000Z", "2025-07-29T00:00:00.000Z");
@@ -73,14 +73,27 @@ class CompanyVacationRepositoryIT extends SingleTenantTestContainersBase {
         sut.saveAll(List.of(companyVacationIn2025, companyVacationIn2026));
 
         final Instant createdAt = Instant.parse("2026-07-20T00:00:00.000Z");
-        final Optional<CompanyVacationEntity> allCompanyVacationsInTheYearOfCreatedAt = sut.findBySourceIdAndStartAndEndInSameYearAsCreatedAt(sameSourceId, createdAt);
+        final Optional<CompanyVacationEntity> allCompanyVacationsInTheYearOfCreatedAt = sut.findBySourceIdAndStartInSameYearAsCreatedAt(sameSourceId, createdAt);
         assertThat(allCompanyVacationsInTheYearOfCreatedAt)
             .isPresent()
             .contains(companyVacationIn2026);
     }
 
     @Test
-    void deleteBySourceIdAndStartAndEndInSameYearAsCreatedAt() {
+    void findBySourceIdAndStartInSameYearAsCreatedAtFindsRunOverTheNewYear() {
+
+        final CompanyVacationEntity overNewYear = companyVacation("2025-12-24T00:00:00.000Z", "2026-01-02T00:00:00.000Z");
+
+        when(tenantContextHolder.getCurrentTenantId()).thenReturn(Optional.of(TENANT_ID));
+
+        sut.save(overNewYear);
+
+        assertThat(sut.findBySourceIdAndStartInSameYearAsCreatedAt(overNewYear.getSourceId(), Instant.parse("2025-12-05T10:15:30.000Z")))
+            .contains(overNewYear);
+    }
+
+    @Test
+    void deleteBySourceIdAndStartInSameYearAsCreatedAt() {
         final String sameSourceId = "sameSourceId";
         final CompanyVacationEntity companyVacationIn2025 = companyVacation("2025-07-29T00:00:00.000Z", "2025-07-29T00:00:00.000Z");
         companyVacationIn2025.setSourceId(sameSourceId);
@@ -96,7 +109,7 @@ class CompanyVacationRepositoryIT extends SingleTenantTestContainersBase {
         final List<CompanyVacationEntity> allCompanyVacations = sut.findAllByStartDateLessThanAndEndDateGreaterThanEqual(endOfWeekExclusive, startOfWeek);
         assertThat(allCompanyVacations).hasSize(2);
 
-        sut.deleteBySourceIdAndStartAndEndInSameYearAsCreatedAt(sameSourceId, Instant.parse("2025-07-29T00:00:00.000Z"));
+        sut.deleteBySourceIdAndStartInSameYearAsCreatedAt(sameSourceId, Instant.parse("2025-07-29T00:00:00.000Z"));
 
         final List<CompanyVacationEntity> allCompanyVacationsAfterDeletion = sut.findAllByStartDateLessThanAndEndDateGreaterThanEqual(endOfWeekExclusive, startOfWeek);
         assertThat(allCompanyVacationsAfterDeletion).hasSize(1);

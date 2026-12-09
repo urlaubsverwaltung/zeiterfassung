@@ -49,7 +49,7 @@ class CompanyVacationWriteServiceImplTest {
             final Instant endDate = Instant.parse("2018-10-17T00:00:00.00Z");
             final CompanyVacationWrite companyVacationWrite = new CompanyVacationWrite("sourceId", startDate, endDate, FULL);
 
-            when(companyVacationRepository.findBySourceIdAndStartAndEndInSameYearAsCreatedAt("sourceId", createdAt)).thenReturn(Optional.empty());
+            when(companyVacationRepository.findBySourceIdAndStartInSameYearAsCreatedAt("sourceId", createdAt)).thenReturn(Optional.empty());
             when(companyVacationRepository.save(any(CompanyVacationEntity.class))).thenAnswer(returnsFirstArg());
 
             sut.addOrUpdateCompanyVacation(createdAt, companyVacationWrite);
@@ -70,17 +70,18 @@ class CompanyVacationWriteServiceImplTest {
 
             final Instant createdAt = Instant.parse("2018-05-17T00:00:00.00Z");
 
-            final Instant startDate = Instant.parse("2018-10-17T00:00:00.00Z");
-            final Instant endDate = Instant.parse("2018-10-17T00:00:00.00Z");
+            // the next run of closed days of the year, over the new year
+            final Instant startDate = Instant.parse("2018-12-27T00:00:00.00Z");
+            final Instant endDate = Instant.parse("2019-01-02T00:00:00.00Z");
             final CompanyVacationWrite companyVacationWrite = new CompanyVacationWrite("sourceId", startDate, endDate, FULL);
 
             final CompanyVacationEntity companyVacationEntity = new CompanyVacationEntity();
             companyVacationEntity.setId(1L);
-            companyVacationEntity.setStartDate(startDate);
-            companyVacationEntity.setEndDate(endDate);
+            companyVacationEntity.setStartDate(Instant.parse("2018-12-24T00:00:00.00Z"));
+            companyVacationEntity.setEndDate(Instant.parse("2018-12-24T00:00:00.00Z"));
             companyVacationEntity.setDayLength(MORNING);
             companyVacationEntity.setSourceId("sourceId");
-            when(companyVacationRepository.findBySourceIdAndStartAndEndInSameYearAsCreatedAt("sourceId", createdAt)).thenReturn(Optional.of(companyVacationEntity));
+            when(companyVacationRepository.findBySourceIdAndStartInSameYearAsCreatedAt("sourceId", createdAt)).thenReturn(Optional.of(companyVacationEntity));
             when(companyVacationRepository.save(any(CompanyVacationEntity.class))).thenAnswer(returnsFirstArg());
 
             sut.addOrUpdateCompanyVacation(createdAt, companyVacationWrite);
@@ -105,7 +106,7 @@ class CompanyVacationWriteServiceImplTest {
             final Instant createdAt = Instant.parse("2025-07-29T22:00:00.000Z");
             final String sourceId = "sourceId";
             sut.deleteCompanyVacation(createdAt, sourceId);
-            verify(companyVacationRepository).deleteBySourceIdAndStartAndEndInSameYearAsCreatedAt(sourceId, createdAt);
+            verify(companyVacationRepository).deleteBySourceIdAndStartInSameYearAsCreatedAt(sourceId, createdAt);
         }
     }
 }

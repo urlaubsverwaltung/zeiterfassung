@@ -22,10 +22,13 @@ class CompanyVacationWriteServiceImpl implements CompanyVacationWriteService {
 
     @Override
     public void addOrUpdateCompanyVacation(Instant createdAt, CompanyVacationWrite companyVacation) {
-        final Optional<CompanyVacationEntity> existing = repository.findBySourceIdAndStartAndEndInSameYearAsCreatedAt(companyVacation.sourceId(), createdAt);
+        final Optional<CompanyVacationEntity> existing = repository.findBySourceIdAndStartInSameYearAsCreatedAt(companyVacation.sourceId(), createdAt);
 
         if (existing.isPresent()) {
+            // urlaubsverwaltung publishes the next run of closed days of the year with the same sourceId
             final CompanyVacationEntity entity = existing.get();
+            entity.setStartDate(companyVacation.startDate());
+            entity.setEndDate(companyVacation.endDate());
             entity.setDayLength(companyVacation.dayLength());
 
             final CompanyVacationEntity savedCompanyVacation = repository.save(entity);
@@ -44,7 +47,7 @@ class CompanyVacationWriteServiceImpl implements CompanyVacationWriteService {
 
     @Override
     public void deleteCompanyVacation(Instant createdAt, String sourceId) {
-        final boolean deleted = repository.deleteBySourceIdAndStartAndEndInSameYearAsCreatedAt(sourceId, createdAt) == 1;
+        final boolean deleted = repository.deleteBySourceIdAndStartInSameYearAsCreatedAt(sourceId, createdAt) == 1;
 
         if (deleted) {
             LOG.info("successfully deleted company vacation. sourceId={}", sourceId);

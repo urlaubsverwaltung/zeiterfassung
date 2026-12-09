@@ -16,9 +16,8 @@ interface CompanyVacationRepository extends CrudRepository<CompanyVacationEntity
         FROM CompanyVacationEntity e
         WHERE e.sourceId = :sourceId
           AND EXTRACT(YEAR FROM e.startDate) = EXTRACT(YEAR FROM CAST(:createdAt AS timestamp))
-          AND EXTRACT(YEAR FROM e.endDate) = EXTRACT(YEAR FROM CAST(:createdAt AS timestamp))
     """)
-    Optional<CompanyVacationEntity> findBySourceIdAndStartAndEndInSameYearAsCreatedAt(String sourceId, Instant createdAt);
+    Optional<CompanyVacationEntity> findBySourceIdAndStartInSameYearAsCreatedAt(String sourceId, Instant createdAt);
 
     /**
      * Finds all absences of intersection with interval from and toExclusive-1
@@ -33,7 +32,6 @@ interface CompanyVacationRepository extends CrudRepository<CompanyVacationEntity
         DELETE FROM CompanyVacationEntity e
         WHERE e.sourceId = :sourceId
           AND EXTRACT(YEAR FROM e.startDate) = EXTRACT(YEAR FROM CAST(:createdAt AS timestamp))
-          AND EXTRACT(YEAR FROM e.endDate) = EXTRACT(YEAR FROM CAST(:createdAt AS timestamp))
     """)
-    long deleteBySourceIdAndStartAndEndInSameYearAsCreatedAt(String sourceId, Instant createdAt);
+    long deleteBySourceIdAndStartInSameYearAsCreatedAt(String sourceId, Instant createdAt);
 }
