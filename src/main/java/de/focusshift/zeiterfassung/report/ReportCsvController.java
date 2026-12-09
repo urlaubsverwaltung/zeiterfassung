@@ -96,6 +96,8 @@ class ReportCsvController {
         response.setHeader("Content-disposition", "attachment;filename=" + filename);
 
         try (PrintWriter writer = response.getWriter()) {
+            // byte order mark, otherwise Excel does not read the file as UTF-8
+            writer.write('\uFEFF');
             csvConsumer.accept(writer);
         } catch (IOException exception) {
             LOG.error("error while writing report csv", exception);
