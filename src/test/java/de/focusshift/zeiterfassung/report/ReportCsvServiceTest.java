@@ -34,6 +34,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -56,7 +57,7 @@ class ReportCsvServiceTest {
     void setUp() {
 
         // return message key
-        when(messageSource.getMessage(any(), any(), any()))
+        lenient().when(messageSource.getMessage(any(), any(), any()))
             .thenAnswer((Answer<String>) invocationOnMock -> invocationOnMock.getArgument(0));
 
         sut = new ReportCsvService(reportService, dateFormatter, messageSource);
@@ -145,6 +146,19 @@ class ReportCsvServiceTest {
             04.01.2021;'=Bruce;Wayne;10:00;10:30;0,500;"Meeting; ""customer""
             A";false
             """);
+    }
+
+    @Test
+    void ensureCsvCellEscapesSeparatorsQuotesLineBreaksAndFormulas() {
+        assertThat(ReportCsvService.csvCell(null)).isEmpty();
+        assertThat(ReportCsvService.csvCell("")).isEmpty();
+        assertThat(ReportCsvService.csvCell("Meeting")).isEqualTo("Meeting");
+        assertThat(ReportCsvService.csvCell("a;b")).isEqualTo("\"a;b\"");
+        assertThat(ReportCsvService.csvCell("say \"hi\"")).isEqualTo("\"say \"\"hi\"\"\"");
+        assertThat(ReportCsvService.csvCell("a\nb")).isEqualTo("\"a\nb\"");
+        assertThat(ReportCsvService.csvCell("a\rb")).isEqualTo("\"a\rb\"");
+        assertThat(ReportCsvService.csvCell("+1")).isEqualTo("'+1");
+        assertThat(ReportCsvService.csvCell("=1;2")).isEqualTo("\"'=1;2\"");
     }
 
     @Test
