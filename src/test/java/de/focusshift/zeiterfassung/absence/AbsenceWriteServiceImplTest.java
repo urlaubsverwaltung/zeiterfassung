@@ -14,9 +14,11 @@ import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
 
+import static de.focusshift.zeiterfassung.absence.AbsenceTypeCategory.SICK;
 import static de.focusshift.zeiterfassung.absence.AbsenceTypeCategory.SPECIALLEAVE;
 import static de.focusshift.zeiterfassung.tenancy.user.UserStatus.ACTIVE;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,7 +55,7 @@ class AbsenceWriteServiceImplTest {
 
         when(tenantUserService.findById(new UserId("user-id"))).thenReturn(Optional.of(tenantUser("user-id")));
 
-        when(repository.findBySourceId(42L))
+        when(repository.findBySourceIdAndType_CategoryIn(42L, EnumSet.complementOf(EnumSet.of(SICK))))
             .thenReturn(Optional.empty());
 
         final AbsenceWrite absence = new AbsenceWrite(
@@ -89,7 +91,7 @@ class AbsenceWriteServiceImplTest {
 
         when(tenantUserService.findById(new UserId("user-id"))).thenReturn(Optional.of(tenantUser("user-id")));
 
-        when(repository.findBySourceId(42L))
+        when(repository.findBySourceIdAndType_CategoryIn(42L, EnumSet.complementOf(EnumSet.of(SICK))))
             .thenReturn(Optional.of(new AbsenceWriteEntity()));
 
         final AbsenceWrite absence = new AbsenceWrite(
