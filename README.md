@@ -100,6 +100,24 @@ spring:
 All other `spring.mail.*` configurations can be found in the [Spring Documentation E-Mail](https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#io.email)
 be viewed.
 
+##### E-Mail observation
+
+Connecting to the e-mail server and sending e-mails can be observed with Micrometer as `mail.connect` and `mail.send`,
+e.g. to see failed logins, refused connections or timeouts. Subject, sender, recipients and credentials are not
+recorded. The metrics are available via the Prometheus endpoint, which has to be enabled with
+`management.endpoint.prometheus.access` and `management.endpoints.web.exposure.include`.
+
+```yaml
+zeiterfassung:
+  mail:
+    observation:
+      enabled: true
+```
+
+| Property                                | Type    | Description                                               |
+|-----------------------------------------|---------|-----------------------------------------------------------|
+| zeiterfassung.mail.observation.enabled  | Boolean | (default) `false`, `true` to observe sending of e-mails.  |
+
 #### OpenID Connect identity provider
 
 As security provider OIDC-based security providers are possible to use (e.g. [Keycloak](https://www.keycloak.org/), Microsoft Azure AD or other 'OpenID Connect providers').
