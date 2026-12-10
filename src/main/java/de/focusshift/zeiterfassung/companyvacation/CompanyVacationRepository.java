@@ -15,6 +15,10 @@ interface CompanyVacationRepository extends CrudRepository<CompanyVacationEntity
         Instant toExclusive, Instant from
     );
 
+    /**
+     * Deletes the company vacations of the source id starting at {@code startDate} or later. urlaubsverwaltung
+     * publishes the current and the next year, the years before are kept.
+     */
     @Transactional
-    long deleteBySourceIdAndStartDateGreaterThanEqualAndStartDateLessThan(String sourceId, Instant from, Instant toExclusive);
+    long deleteBySourceIdAndStartDateGreaterThanEqual(String sourceId, Instant startDate);
 }
