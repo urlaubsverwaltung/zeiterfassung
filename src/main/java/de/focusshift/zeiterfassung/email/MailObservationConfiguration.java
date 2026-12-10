@@ -20,6 +20,9 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 @ConditionalOnProperty(value = "zeiterfassung.mail.observation.enabled", havingValue = "true")
 class MailObservationConfiguration {
 
+    private MailObservationConfiguration() {
+    }
+
     @Bean
     static BeanPostProcessor observedJavaMailSenderBeanPostProcessor(ObjectProvider<ObservationRegistry> observationRegistry) {
         return new ObservedJavaMailSenderBeanPostProcessor(observationRegistry);
