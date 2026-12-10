@@ -1,8 +1,6 @@
 package de.focusshift.zeiterfassung.companyvacation;
 
 import jakarta.transaction.Transactional;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
 import java.time.Instant;
@@ -17,12 +15,6 @@ interface CompanyVacationRepository extends CrudRepository<CompanyVacationEntity
         Instant toExclusive, Instant from
     );
 
-    @Modifying
     @Transactional
-    @Query("""
-        DELETE FROM CompanyVacationEntity e
-        WHERE e.sourceId = :sourceId
-          AND EXTRACT(YEAR FROM e.startDate) = EXTRACT(YEAR FROM CAST(:createdAt AS timestamp))
-    """)
-    long deleteBySourceIdAndStartInSameYearAsCreatedAt(String sourceId, Instant createdAt);
+    long deleteBySourceIdAndStartDateGreaterThanEqualAndStartDateLessThan(String sourceId, Instant from, Instant toExclusive);
 }
