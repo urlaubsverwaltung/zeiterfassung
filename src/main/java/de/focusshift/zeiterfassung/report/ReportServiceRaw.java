@@ -19,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.Year;
 import java.time.YearMonth;
@@ -264,6 +265,7 @@ public class ReportServiceRaw {
         final Map<UserIdComposite, List<ReportDayEntry>> reportDayEntriesByUser = newHashMap(userById.size());
         final Map<UserIdComposite, WorkDuration> workDurationByUser = newHashMap(userById.size());
         final Map<UserIdComposite, List<ReportDayAbsence>> reportDayAbsencesByUser = newHashMap(userById.size());
+        final Map<UserIdComposite, Duration> breakDeductionByUser = newHashMap(userById.size());
 
         for (Map.Entry<UserIdComposite, User> entry : userById.entrySet()) {
             final UserIdComposite userIdComposite = entry.getKey();
@@ -273,6 +275,7 @@ public class ReportServiceRaw {
             if (timeEntryDay == null) {
                 reportDayEntriesByUser.put(userIdComposite, List.of());
                 workDurationByUser.put(userIdComposite, WorkDuration.ZERO);
+                breakDeductionByUser.put(userIdComposite, Duration.ZERO);
             } else {
                 final List<ReportDayEntry> reportDayEntries = timeEntryDay.timeEntries().stream()
                     .map(timeEntry -> timeEntryToReportDayEntry(timeEntry, userById::get))
@@ -280,6 +283,7 @@ public class ReportServiceRaw {
                     .toList();
                 reportDayEntriesByUser.put(userIdComposite, reportDayEntries);
                 workDurationByUser.put(userIdComposite, timeEntryDay.workDuration());
+                breakDeductionByUser.put(userIdComposite, timeEntryDay.breakDeduction());
             }
 
             final WorkingTimeCalendar workingTimeCalendar = workingTimeCalendars.get(userIdComposite);
@@ -293,6 +297,7 @@ public class ReportServiceRaw {
             }
         }
 
-        return new ReportDay(date, dateIsLocked, workingTimeCalendars, reportDayEntriesByUser, workDurationByUser, reportDayAbsencesByUser);
+        return new ReportDay(date, dateIsLocked, workingTimeCalendars, reportDayEntriesByUser, workDurationByUser, reportDayAbsencesByUser,
+            breakDeductionByUser);
     }
 }

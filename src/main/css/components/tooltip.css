@@ -24,3 +24,22 @@ z-tooltip[role="tooltip"] {
     z-index: var(--z-index-tooltip);
   }
 }
+
+/* a sticky element creates its own stacking context, the z-index of the tooltip only applies within it.
+   raise the sticky element with the visible tooltip, otherwise the following sticky element covers it
+   (e.g. the next day in the report). */
+.sticky:has(z-tooltip[data-show]) {
+  z-index: calc(var(--z-index-sticky) + 1);
+}
+
+/* tooltip with a few lines of explanation instead of a short label */
+z-tooltip[role="tooltip"].tooltip--text {
+  padding: --spacing(2) --spacing(3);
+  @apply w-max;
+  @apply max-w-64;
+  @apply text-left;
+  @apply font-normal;
+  @apply leading-snug;
+  @apply whitespace-normal;
+  @apply rounded-md;
+}
