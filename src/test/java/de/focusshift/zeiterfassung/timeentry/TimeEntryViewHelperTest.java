@@ -42,6 +42,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -708,6 +709,32 @@ class TimeEntryViewHelperTest {
             sut.updateTimeEntryAndGetPrevious(currentOidcUser, timeEntryDto, bindingResult, model, redirectAttributes);
 
             verify(bindingResult).reject("time-entry.validation.timespan.locked");
+        }
+
+        @Test
+        void ensureUpdateValidationErrorWhenPersistedTimeEntryIsLocked() throws Exception {
+
+            final UserIdComposite loggedInUserIdComposite = new UserIdComposite(new UserId("user-id"), new UserLocalId(42L));
+
+            // moving a time entry of a locked day to an unlocked day
+            final TimeEntryDTO timeEntryDto = new TimeEntryDTO();
+            timeEntryDto.setId(1L);
+            timeEntryDto.setDate(LocalDate.parse("2025-02-14"));
+            timeEntryDto.setStart(LocalTime.parse("12:15"));
+            timeEntryDto.setEnd(LocalTime.parse("18:30"));
+
+            final TimeEntry persisted = anyTimeEntry(loggedInUserIdComposite);
+            when(timeEntryService.findTimeEntry(new TimeEntryId(1L))).thenReturn(Optional.of(persisted));
+            when(userSettingsProvider.zoneId()).thenReturn(UTC);
+            when(timeEntryLockService.isLocked(persisted.start())).thenReturn(true);
+
+            final BindingResult bindingResult = mock(BindingResult.class);
+            when(bindingResult.hasErrors()).thenReturn(true);
+
+            sut.updateTimeEntryAndGetPrevious(anyCurrentOidcUser(loggedInUserIdComposite.localId()), timeEntryDto, bindingResult, mock(Model.class), mock(RedirectAttributes.class));
+
+            verify(bindingResult).reject("time-entry.validation.timespan.locked");
+            verify(timeEntryService, never()).updateTimeEntry(any(), any(), any(), any(), any(), anyBoolean());
         }
 
         @Test

@@ -387,6 +387,7 @@ class TimeEntryController implements HasTimeClock, HasLaunchpad, HasUserSearch {
         if (!allowedToEdit && !isOwner) {
             throw new AccessDeniedException("You are not allowed to delete timeEntry %s.".formatted(timeEntryIdValue));
         }
+        assertTimeEntryNotLocked(currentUser, timeEntry);
 
         timeEntryService.deleteTimeEntry(timeEntryId);
 
@@ -421,6 +422,7 @@ class TimeEntryController implements HasTimeClock, HasLaunchpad, HasUserSearch {
 
         assertTimeEntryAccess(currentUser, timeEntry);
         assertTimeEntryOwner(timeEntry, new UserLocalId(ownerLocalIdValue));
+        assertTimeEntryNotLocked(currentUser, timeEntry);
 
         final UserLocalId ownerLocalId = timeEntry.userIdComposite().localId();
 
@@ -503,6 +505,12 @@ class TimeEntryController implements HasTimeClock, HasLaunchpad, HasUserSearch {
 
         if (!isOwner && !allowedToEdit) {
             throw new AccessDeniedException("You are not allowed to access timeentries of user %d".formatted(ownerUserLocalId.value()));
+        }
+    }
+
+    private void assertTimeEntryNotLocked(CurrentOidcUser currentUser, TimeEntry timeEntry) {
+        if (timeEntryLockService.isLocked(timeEntry.start()) && !timeEntryLockService.isUserAllowedToBypassLock(currentUser.getRoles())) {
+            throw new AccessDeniedException("You are not allowed to delete the locked timeEntry %s.".formatted(timeEntry.id().value()));
         }
     }
 

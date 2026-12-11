@@ -1598,6 +1598,24 @@ class TimeEntryControllerTest implements ControllerTest {
         verify(timeEntryService).deleteTimeEntry(timeEntryToDeleteId);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/timeentries/1", "/timeentries/users/42/timeentry/1"})
+    void ensureDeleteOfLockedTimeEntryIsForbidden(String url) {
+
+        final UserIdComposite userIdComposite = new UserIdComposite(new UserId("batman"), new UserLocalId(42L));
+
+        final TimeEntryId timeEntryId = new TimeEntryId(1L);
+        final TimeEntry timeEntry = anyTimeEntry(timeEntryId, userIdComposite);
+        when(timeEntryService.findTimeEntry(timeEntryId)).thenReturn(Optional.of(timeEntry));
+        when(timeEntryLockService.isLocked(timeEntry.start())).thenReturn(true);
+
+        assertThatThrownBy(() -> perform(post(url).with(oidcSubject(userIdComposite)).param("delete", "")))
+            .isInstanceOf(ServletException.class)
+            .hasCauseInstanceOf(AccessDeniedException.class);
+
+        verify(timeEntryService, never()).deleteTimeEntry(any(TimeEntryId.class));
+    }
+
     @Test
     void ensureDeleteForOtherUserIsForbidden() {
 
