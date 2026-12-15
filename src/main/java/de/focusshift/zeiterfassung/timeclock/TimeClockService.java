@@ -15,6 +15,8 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import static de.focusshift.zeiterfassung.timeentry.TimeEntryOverlapChecker.overlaps;
+
 @Service
 public class TimeClockService {
 
@@ -101,13 +103,17 @@ public class TimeClockService {
 
             final ZonedDateTime end = ZonedDateTime.now(clock.withZone(userSettingsProvider.zoneId()));
 
+            final TimeClock timeClock = toTimeClock(entity);
+            final ZonedDateTime start = timeClock.startedAt();
+
+            if (overlaps(timeEntryService, userIdComposite.localId(), null, start, end, timeClock.isBreak())) {
+                throw new TimeClockOverlapsExistingEntryException();
+            }
+
             // a concurrent stop request (double click, second tab) has stopped it already and created the time entry
             if (timeClockRepository.stopIfRunning(entity.getId(), end.toInstant(), end.getZone().toString()) == 0) {
                 return;
             }
-
-            final TimeClock timeClock = toTimeClock(entity);
-            final ZonedDateTime start = timeClock.startedAt();
 
             applicationEventPublisher.publishEvent(new TimeClockStoppedEvent(userIdComposite.id(), start, end, timeClock.comment(), timeClock.isBreak()));
 
