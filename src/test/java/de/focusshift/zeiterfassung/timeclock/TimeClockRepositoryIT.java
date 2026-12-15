@@ -25,6 +25,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
@@ -84,6 +85,17 @@ class TimeClockRepositoryIT extends SingleTenantTestContainersBase {
         sut.saveAll(List.of(stoppedTimeClock(batman), stoppedTimeClock(batman), runningTimeClock(batman)));
 
         assertThatCode(() -> entityManager.flush()).doesNotThrowAnyException();
+    }
+
+    @Test
+    void ensureStopIfRunningStopsOnlyOnce() {
+
+        final Long id = sut.save(runningTimeClock(batman)).getId();
+        entityManager.flush();
+
+        final Instant stoppedAt = Instant.now();
+        assertThat(sut.stopIfRunning(id, stoppedAt, "UTC")).isOne();
+        assertThat(sut.stopIfRunning(id, stoppedAt.plusSeconds(1), "UTC")).isZero();
     }
 
     private String createUser(String uuid, String givenName, String familyName, String email) {

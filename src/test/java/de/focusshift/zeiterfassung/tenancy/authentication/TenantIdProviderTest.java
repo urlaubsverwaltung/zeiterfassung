@@ -15,8 +15,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -29,7 +27,7 @@ class TenantIdProviderTest {
         private OAuth2AuthenticationToken token;
 
         @Test
-        void ensureFirstNonEmptyWinsAndSubsequentResolversAreNotConsulted() {
+        void ensureTheOnlyNonEmptyResultWins() {
 
             final TenantIdResolver r1 = mock(TenantIdResolver.class);
             final TenantIdResolver r2 = mock(TenantIdResolver.class);
@@ -43,7 +41,34 @@ class TenantIdProviderTest {
             final Optional<TenantId> actual = sut.resolve(token);
 
             assertThat(actual).hasValue(new TenantId("t2"));
-            verify(r3, never()).resolve(token);
+        }
+
+        @Test
+        void ensureEmptyWhenResolversDisagree() {
+
+            final TenantIdResolver claim = mock(TenantIdResolver.class);
+            final TenantIdResolver registration = mock(TenantIdResolver.class);
+
+            when(claim.resolve(token)).thenReturn(Optional.of(new TenantId("tenant-b")));
+            when(registration.resolve(token)).thenReturn(Optional.of(new TenantId("tenant-a")));
+
+            final TenantIdProvider sut = new TenantIdProvider(List.of(claim, registration));
+
+            assertThat(sut.resolve(token)).isEmpty();
+        }
+
+        @Test
+        void ensureTenantIdWhenResolversAgree() {
+
+            final TenantIdResolver claim = mock(TenantIdResolver.class);
+            final TenantIdResolver registration = mock(TenantIdResolver.class);
+
+            when(claim.resolve(token)).thenReturn(Optional.of(new TenantId("tenant-a")));
+            when(registration.resolve(token)).thenReturn(Optional.of(new TenantId("tenant-a")));
+
+            final TenantIdProvider sut = new TenantIdProvider(List.of(claim, registration));
+
+            assertThat(sut.resolve(token)).hasValue(new TenantId("tenant-a"));
         }
 
         @Test
@@ -76,7 +101,7 @@ class TenantIdProviderTest {
         private OAuth2LoginAuthenticationToken token;
 
         @Test
-        void ensureFirstNonEmptyWinsAndSubsequentResolversAreNotConsulted() {
+        void ensureTheOnlyNonEmptyResultWins() {
 
             final TenantIdResolver r1 = mock(TenantIdResolver.class);
             final TenantIdResolver r2 = mock(TenantIdResolver.class);
@@ -90,7 +115,6 @@ class TenantIdProviderTest {
             final Optional<TenantId> actual = sut.resolve(token);
 
             assertThat(actual).hasValue(new TenantId("t2"));
-            verify(r3, never()).resolve(token);
         }
 
         @Test
@@ -123,7 +147,7 @@ class TenantIdProviderTest {
         private OidcUserAuthority authority;
 
         @Test
-        void ensureFirstNonEmptyWinsAndSubsequentResolversAreNotConsulted() {
+        void ensureTheOnlyNonEmptyResultWins() {
 
             final TenantIdResolver r1 = mock(TenantIdResolver.class);
             final TenantIdResolver r2 = mock(TenantIdResolver.class);
@@ -137,7 +161,6 @@ class TenantIdProviderTest {
             final Optional<TenantId> actual = sut.resolve(authority);
 
             assertThat(actual).hasValue(new TenantId("t2"));
-            verify(r3, never()).resolve(authority);
         }
 
         @Test

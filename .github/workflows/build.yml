@@ -41,9 +41,8 @@ jobs:
           fetch-depth: 0
 
       - name: Set up JDK from .tool-versions
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
-          distribution: 'liberica'
           java-version-file: ".tool-versions"
           cache: 'maven'
 
@@ -85,9 +84,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Set up JDK from .tool-versions
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
-          distribution: 'liberica'
           java-version-file: ".tool-versions"
           cache: 'maven'
 
@@ -114,6 +112,7 @@ jobs:
         with:
           name: zeiterfassung-failed-ui-tests-${{ matrix.browser }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/ui-test/${{matrix.browser}}/FAILED-*
+          retention-days: 7
 
   a11y-test:
     name: Accessibility Test
@@ -131,9 +130,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Set up JDK from .tool-versions
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
-          distribution: 'liberica'
           java-version-file: ".tool-versions"
           cache: 'maven'
 
@@ -149,3 +147,4 @@ jobs:
         with:
           name: failed-a11y-tests-${{ matrix.browser }}-${{ github.run_attempt }}
           path: target/a11y-test/**/FAILED-*
+          retention-days: 7

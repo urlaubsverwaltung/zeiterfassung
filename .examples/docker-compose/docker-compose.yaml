@@ -1,7 +1,7 @@
 services:
 
   zeiterfassung:
-    image: urlaubsverwaltung/zeiterfassung:3.5.0
+    image: urlaubsverwaltung/zeiterfassung:3.8.0
     network_mode: "host"
     environment:
       SERVER_PORT: 8080
@@ -28,7 +28,7 @@ services:
       ZEITERFASSUNG_SECURITY_OIDC_SERVER-URL: http://localhost:8090
       ZEITERFASSUNG_SECURITY_OIDC_LOGIN-FORM-URL: http://localhost:8080/oauth2/authorization/default
       ZEITERFASSUNG_SECURITY_OIDC_CLAIM-MAPPERS_GROUP-CLAIM_ENABLED: true
-      SPRING_AUTOCONFIGURE_EXCLUDE: org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
+      SPRING_AUTOCONFIGURE_EXCLUDE: org.springframework.boot.rabbitmq.autoconfigure.RabbitAutoConfiguration
     depends_on:
       keycloak:
         condition: service_healthy
@@ -38,7 +38,7 @@ services:
         condition: service_started
 
   postgres:
-    image: postgres:18.6
+    image: postgres:19.0
     ports:
       - '5432:5432'
     environment:
@@ -52,7 +52,7 @@ services:
       retries: 5
 
   mailpit:
-    image: axllent/mailpit:v1.31.6
+    image: axllent/mailpit:v1.34.1
     ports:
       - '1025:1025'
       - '8025:8025'
@@ -62,7 +62,7 @@ services:
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.7.3
+    image: quay.io/keycloak/keycloak:26.8.2-4
     command: ["start-dev", "--import-realm"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
