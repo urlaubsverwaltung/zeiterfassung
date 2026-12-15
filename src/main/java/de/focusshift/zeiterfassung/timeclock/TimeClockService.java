@@ -7,6 +7,7 @@ import de.focusshift.zeiterfassung.user.UserSettingsProvider;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.ZoneId;
@@ -94,21 +95,24 @@ public class TimeClockService {
         return updatedTimeClock;
     }
 
+    @Transactional
     void stopTimeClock(UserIdComposite userIdComposite) {
-        timeClockRepository.findByOwnerAndStoppedAtIsNull(userIdComposite.id().value())
-            .map(entity -> timeClockEntityWithStoppedAt(entity, ZonedDateTime.now(clock.withZone(userSettingsProvider.zoneId()))))
-            .map(timeClockRepository::save)
-            .map(TimeClockService::toTimeClock)
-            .ifPresent(timeClock -> {
+        timeClockRepository.findByOwnerAndStoppedAtIsNull(userIdComposite.id().value()).ifPresent(entity -> {
 
-                final ZonedDateTime start = timeClock.startedAt();
-                final ZonedDateTime end = timeClock.stoppedAt()
-                    .orElseThrow(() -> new IllegalStateException("expected stoppedAt to contain a value."));
+            final ZonedDateTime end = ZonedDateTime.now(clock.withZone(userSettingsProvider.zoneId()));
 
-                applicationEventPublisher.publishEvent(new TimeClockStoppedEvent(userIdComposite.id(), start, end, timeClock.comment(), timeClock.isBreak()));
+            // a concurrent stop request (double click, second tab) has stopped it already and created the time entry
+            if (timeClockRepository.stopIfRunning(entity.getId(), end.toInstant(), end.getZone().toString()) == 0) {
+                return;
+            }
 
-                timeEntryService.createTimeEntry(userIdComposite.localId(), timeClock.comment(), start, end, timeClock.isBreak());
-            });
+            final TimeClock timeClock = toTimeClock(entity);
+            final ZonedDateTime start = timeClock.startedAt();
+
+            applicationEventPublisher.publishEvent(new TimeClockStoppedEvent(userIdComposite.id(), start, end, timeClock.comment(), timeClock.isBreak()));
+
+            timeEntryService.createTimeEntry(userIdComposite.localId(), timeClock.comment(), start, end, timeClock.isBreak());
+        });
     }
 
     private static TimeClockEntity toEntity(TimeClock timeClock) {
@@ -138,13 +142,6 @@ public class TimeClockService {
             .startedAt(timeClockUpdate.startedAt())
             .comment(timeClockUpdate.comment())
             .isBreak(timeClockUpdate.isBreak())
-            .build();
-    }
-
-    private static TimeClockEntity timeClockEntityWithStoppedAt(TimeClockEntity entity, ZonedDateTime stoppedAt) {
-        return TimeClockEntity.builder(entity)
-            .stoppedAt(stoppedAt.toInstant())
-            .stoppedAtZoneId(stoppedAt.getZone())
             .build();
     }
 }

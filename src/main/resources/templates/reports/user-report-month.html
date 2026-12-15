@@ -182,7 +182,7 @@
             dayGap=5,
             barWidth=${(chartWidth - ((totalDays - nrOfWeeks) * dayGap) - ((nrOfWeeks - 1) * weekGap)) / totalDays}
           "
-          viewbox="0 0 1024 360"
+          viewbox="0 0 1024 380"
           width="100%"
           preserveAspectRatio="xMidYMin meet"
           class="mt-8 report-graph"
@@ -192,7 +192,7 @@
           ></defs>
           <g id="report-graph-month-legend">
             <th:block
-              th:each="hour : ${#numbers.sequence(0, monthReport.graphLegendMaxHour, 2)}"
+              th:each="hour : ${#numbers.sequence(0, monthReport.graphLegendMaxHour, monthReport.graphLegendStepHour)}"
               th:with="y=${paddingTop + (chartHeight * (1 - (hour / monthReport.graphLegendMaxHour)))}"
             >
               <line
@@ -239,7 +239,11 @@
                   th:height="${bottom}"
                   class="report-graph-hover-background cursor-pointer"
                   th:data-date="${day.date}"
-                ></rect>
+                >
+                  <title
+                    th:text="#{report.graph.day.tooltip(${day.workedWorkingHours}, ${day.shouldWorkingHours})}"
+                  ></title>
+                </rect>
                 <g
                   class="pointer-events-none"
                   th:with="

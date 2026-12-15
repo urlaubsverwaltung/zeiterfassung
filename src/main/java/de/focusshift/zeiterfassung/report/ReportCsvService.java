@@ -112,15 +112,15 @@ class ReportCsvService {
 
     private String reportDayEntryToCsvLine(ReportDay reportDay, ReportDayEntry reportDayEntry, NumberFormat numberFormat) {
         final String date = dateFormatter.formatDate(reportDayEntry.start().toLocalDate());
-        final String givenName = reportDayEntry.user().givenName();
-        final String familyName = reportDayEntry.user().familyName();
+        final String givenName = csvCell(reportDayEntry.user().givenName());
+        final String familyName = csvCell(reportDayEntry.user().familyName());
         final LocalTime start = reportDayEntry.start().toLocalTime();
         final LocalTime end = reportDayEntry.end().toLocalTime();
         final String hoursWorked = numberFormat.format(reportDayEntry.workDuration().hoursDoubleValue());
         final String shouldWorkingHours = shouldWorkingHoursForUserOnDay(reportDay, reportDayEntry.user().userIdComposite())
             .map(hours -> numberFormat.format(hours.hoursDoubleValue()))
             .orElse("");
-        final String comment = reportDayEntry.comment();
+        final String comment = csvCell(reportDayEntry.comment());
         final boolean isBreak = reportDayEntry.isBreak();
 
         return csvLine(date, givenName, familyName, start, end, hoursWorked, shouldWorkingHours, comment, isBreak);
@@ -247,5 +247,19 @@ class ReportCsvService {
 
     private static String csvLine(Object... values) {
         return Arrays.stream(values).map(String::valueOf).collect(Collectors.joining(";"));
+    }
+
+    /**
+     * Escapes user input for a csv cell: quoted when it contains the separator, a quote or a line break (RFC 4180),
+     * and prefixed with {@code '} when it starts like a formula, so spreadsheet applications do not run it.
+     */
+    static String csvCell(String value) {
+        if (value == null) {
+            return "";
+        }
+        final String text = !value.isEmpty() && "=+-@\t\r".indexOf(value.charAt(0)) >= 0 ? "'" + value : value;
+        return text.contains(";") || text.contains("\"") || text.contains("\n") || text.contains("\r")
+            ? "\"" + text.replace("\"", "\"\"") + "\""
+            : text;
     }
 }

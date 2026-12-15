@@ -153,7 +153,10 @@ class ReportViewHelper {
         final double hoursWorked = reportDay.workDuration().hoursDoubleValue();
         final double hoursWorkedShould = reportDay.shouldWorkingHours().hoursDoubleValue();
 
-        return new GraphDayDto(differentMonth, dayOfWeekNarrow, dayOfWeekFull, dateString, hoursWorked, hoursWorkedShould);
+        final String workedWorkingHours = durationToTimeString(reportDay.workDuration().duration());
+        final String shouldWorkingHours = durationToTimeString(reportDay.shouldWorkingHours().duration());
+
+        return new GraphDayDto(differentMonth, dayOfWeekNarrow, dayOfWeekFull, dateString, hoursWorked, hoursWorkedShould, workedWorkingHours, shouldWorkingHours);
     }
 
     DetailWeekDto toDetailWeekDto(ReportWeek reportWeek, Month monthPivot, Locale locale, TimeEntryIdLinkBuilder urlBuilder) {

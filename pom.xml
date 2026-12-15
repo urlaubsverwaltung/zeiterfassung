@@ -6,12 +6,12 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.1.2</version>
+    <version>4.2.0</version>
   </parent>
 
   <groupId>de.focus-shift</groupId>
   <artifactId>zeiterfassung</artifactId>
-  <version>3.6.0-SNAPSHOT</version>
+  <version>3.10.0-SNAPSHOT</version>
 
   <name>Zeiterfassung</name>
 
@@ -40,36 +40,36 @@
     <dependency>
       <groupId>de.focus-shift</groupId>
       <artifactId>launchpad</artifactId>
-      <version>3.5.0</version>
+      <version>4.0.0</version>
     </dependency>
     <dependency>
       <groupId>de.focus-shift.urlaubsverwaltung.extension.api</groupId>
       <artifactId>model-events</artifactId>
-      <version>3.4.0</version>
+      <version>3.5.0</version>
     </dependency>
 
     <!-- PUBLIC HOLIDAYS INFORMATION -->
     <dependency>
       <groupId>de.focus-shift</groupId>
       <artifactId>jollyday-core</artifactId>
-      <version>2.22.1</version>
+      <version>2.24.0</version>
     </dependency>
     <dependency>
       <groupId>de.focus-shift</groupId>
       <artifactId>jollyday-jaxb</artifactId>
-      <version>2.22.1</version>
+      <version>2.24.0</version>
     </dependency>
 
     <!-- Shedlock -->
     <dependency>
       <groupId>net.javacrumbs.shedlock</groupId>
       <artifactId>shedlock-spring</artifactId>
-      <version>7.10.1</version>
+      <version>7.12.0</version>
     </dependency>
     <dependency>
       <groupId>net.javacrumbs.shedlock</groupId>
       <artifactId>shedlock-provider-jdbc-template</artifactId>
-      <version>7.10.1</version>
+      <version>7.12.0</version>
     </dependency>
 
     <!-- Security -->
@@ -84,7 +84,7 @@
     <dependency>
       <groupId>com.github.dasniko</groupId>
       <artifactId>testcontainers-keycloak</artifactId>
-      <version>4.4.0</version>
+      <version>4.4.1</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -135,11 +135,11 @@
     <!-- Message Broker -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-amqp</artifactId>
+      <artifactId>spring-boot-starter-rabbitmq</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-amqp-test</artifactId>
+      <artifactId>spring-boot-starter-rabbitmq-test</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -229,14 +229,14 @@
     <dependency>
       <groupId>com.microsoft.playwright</groupId>
       <artifactId>playwright</artifactId>
-      <version>1.64.0</version>
+      <version>1.65.2</version>
       <scope>test</scope>
     </dependency>
 
     <dependency>
       <groupId>com.deque.html.axe-core</groupId>
       <artifactId>playwright</artifactId>
-      <version>4.14.0</version>
+      <version>4.14.1</version>
       <scope>test</scope>
     </dependency>
 
@@ -288,7 +288,7 @@
         <artifactId>frontend-maven-plugin</artifactId>
         <version>2.0.2</version>
         <configuration>
-          <nodeVersion>v26.13.0</nodeVersion>
+          <nodeVersion>v26.15.0</nodeVersion>
           <npmVersion>12.2.1</npmVersion>
           <environmentVariables>
             <NODE_ENV>${node.env}</NODE_ENV>
@@ -538,7 +538,7 @@
           <plugin>
             <groupId>org.sonarsource.scanner.maven</groupId>
             <artifactId>sonar-maven-plugin</artifactId>
-            <version>5.8.0.7211</version>
+            <version>5.9.0.7382</version>
           </plugin>
 
         </plugins>
