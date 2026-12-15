@@ -11,7 +11,7 @@
 
   <groupId>de.focus-shift</groupId>
   <artifactId>zeiterfassung</artifactId>
-  <version>3.8.0-SNAPSHOT</version>
+  <version>3.10.0-SNAPSHOT</version>
 
   <name>Zeiterfassung</name>
 
@@ -64,12 +64,12 @@
     <dependency>
       <groupId>net.javacrumbs.shedlock</groupId>
       <artifactId>shedlock-spring</artifactId>
-      <version>7.11.0</version>
+      <version>7.12.0</version>
     </dependency>
     <dependency>
       <groupId>net.javacrumbs.shedlock</groupId>
       <artifactId>shedlock-provider-jdbc-template</artifactId>
-      <version>7.11.0</version>
+      <version>7.12.0</version>
     </dependency>
 
     <!-- Security -->
@@ -84,7 +84,7 @@
     <dependency>
       <groupId>com.github.dasniko</groupId>
       <artifactId>testcontainers-keycloak</artifactId>
-      <version>4.4.0</version>
+      <version>4.4.1</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -229,14 +229,14 @@
     <dependency>
       <groupId>com.microsoft.playwright</groupId>
       <artifactId>playwright</artifactId>
-      <version>1.65.0</version>
+      <version>1.65.2</version>
       <scope>test</scope>
     </dependency>
 
     <dependency>
       <groupId>com.deque.html.axe-core</groupId>
       <artifactId>playwright</artifactId>
-      <version>4.14.0</version>
+      <version>4.14.1</version>
       <scope>test</scope>
     </dependency>
 
@@ -265,8 +265,6 @@
             </name>
             <env>
               <BPE_DEFAULT_BPL_JVM_CLASS_ADJUSTMENT>120%</BPE_DEFAULT_BPL_JVM_CLASS_ADJUSTMENT>
-              <!-- not used, and incompatible with Spring Boot 4.2 (org.springframework.boot.env.EnvironmentPostProcessor was removed) -->
-              <BP_SPRING_CLOUD_BINDINGS_DISABLED>true</BP_SPRING_CLOUD_BINDINGS_DISABLED>
             </env>
           </image>
           <docker>
@@ -290,7 +288,7 @@
         <artifactId>frontend-maven-plugin</artifactId>
         <version>2.0.2</version>
         <configuration>
-          <nodeVersion>v26.13.1</nodeVersion>
+          <nodeVersion>v26.15.0</nodeVersion>
           <npmVersion>12.2.1</npmVersion>
           <environmentVariables>
             <NODE_ENV>${node.env}</NODE_ENV>

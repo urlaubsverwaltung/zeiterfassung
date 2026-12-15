@@ -43,6 +43,8 @@ class TimeClockServiceTest {
 
     private TimeClockService sut;
 
+    private final Clock clock = Clock.fixed(Instant.now(), ZoneId.of("UTC"));
+
     @Mock
     private TimeClockRepository timeClockRepository;
     @Mock
@@ -54,7 +56,7 @@ class TimeClockServiceTest {
 
     @BeforeEach
     void setUp() {
-        sut = new TimeClockService(timeClockRepository, timeEntryService, userSettingsProvider, applicationEventPublisher, Clock.systemUTC());
+        sut = new TimeClockService(timeClockRepository, timeEntryService, userSettingsProvider, applicationEventPublisher, clock);
     }
 
     @Test
@@ -161,8 +163,7 @@ class TimeClockServiceTest {
     @Test
     void ensureStopTimeClockIsRejectedWhenItOverlapsExistingEntry() {
 
-        final Instant now = Instant.now();
-        final ZonedDateTime startedAt = ZonedDateTime.ofInstant(now.minusSeconds(120), ZONED_ID_BERLIN);
+        final ZonedDateTime startedAt = ZonedDateTime.ofInstant(clock.instant().minusSeconds(120), ZONED_ID_BERLIN);
         final UserId userId = new UserId("batman");
         final UserLocalId userLocalId = new UserLocalId(1L);
         final UserIdComposite userIdComposite = new UserIdComposite(userId, userLocalId);
@@ -187,134 +188,28 @@ class TimeClockServiceTest {
         assertThatExceptionOfType(TimeClockOverlapsExistingEntryException.class)
             .isThrownBy(() -> sut.stopTimeClock(userIdComposite));
 
-        verify(timeClockRepository, never()).save(any());
+        verify(timeClockRepository, never()).stopIfRunning(any(), any(), any());
         verify(timeEntryService, never()).createTimeEntry(any(), any(), any(), any(), anyBoolean());
         verifyNoInteractions(applicationEventPublisher);
     }
 
     @Test
-    void ensureStopTimeClockStopsTheCurrentRunningTimeClock() {
+    void ensureStopTimeClockStopsTheCurrentRunningTimeClockAndCreatesATimeEntry() {
 
-        final ZoneId utc = ZoneId.of("UTC");
-        final Instant now = Instant.now();
-        final Instant startedAt = now.minusSeconds(120);
-
-        final UserId userId = new UserId("batman");
-        final UserLocalId userLocalId = new UserLocalId(1L);
-        final UserIdComposite userIdComposite = new UserIdComposite(userId, userLocalId);
-
-        final TimeClockEntity runningTimeClockEntity = TimeClockEntity.builder()
-            .id(1L)
-            .owner("batman")
-            .startedAt(startedAt)
-            .startedAtZoneId(utc)
-            .stoppedAt(null)
-            .stoppedAtZoneId(null)
-            .comment("awesome comment")
-            .build();
-
-        when(timeClockRepository.findByOwnerAndStoppedAtIsNull("batman"))
-            .thenReturn(Optional.of(runningTimeClockEntity));
-
-        when(timeClockRepository.save(any()))
-            .thenReturn(
-                TimeClockEntity.builder()
-                    .id(1L)
-                    .owner("batman")
-                    .startedAt(startedAt)
-                    .startedAtZoneId(utc)
-                    .stoppedAt(now)
-                    .stoppedAtZoneId(utc)
-                    .comment("awesome comment")
-                    .build()
-            );
-
-        when(userSettingsProvider.zoneId()).thenReturn(ZoneId.of("Europe/Berlin"));
-
-        sut.stopTimeClock(userIdComposite);
-
-        final ArgumentCaptor<TimeClockEntity> argumentCaptor = ArgumentCaptor.forClass(TimeClockEntity.class);
-
-        verify(timeClockRepository).save(argumentCaptor.capture());
-        final TimeClockEntity entity = argumentCaptor.getValue();
-
-        assertThat(entity.getId()).isEqualTo(1L);
-        assertThat(entity.getOwner()).isEqualTo("batman");
-        assertThat(entity.getStartedAt()).isEqualTo(startedAt);
-        assertThat(entity.getStoppedAt().truncatedTo(MINUTES)).isEqualTo(now.truncatedTo(MINUTES));
-        assertThat(entity.getComment()).isEqualTo("awesome comment");
-    }
-
-    @Test
-    void ensureStopTimeClockCreatesANewTimeEntryForTheStoppedTimeClock() {
-
-        final Instant now = Instant.now();
-        final Instant startedAtInstant = now.minusSeconds(120);
-        final ZonedDateTime startedAt = ZonedDateTime.ofInstant(startedAtInstant, ZONED_ID_BERLIN);
-        final ZonedDateTime stoppedAt = ZonedDateTime.ofInstant(now, ZONED_ID_BERLIN);
+        final ZonedDateTime startedAt = ZonedDateTime.ofInstant(clock.instant().minusSeconds(120), ZONED_ID_BERLIN);
+        final ZonedDateTime stoppedAt = ZonedDateTime.ofInstant(clock.instant(), ZONED_ID_BERLIN);
 
         final UserId userId = new UserId("batman");
         final UserLocalId userLocalId = new UserLocalId(1L);
         final UserIdComposite userIdComposite = new UserIdComposite(userId, userLocalId);
 
-        final TimeClockEntity runningTimeClockEntity = TimeClockEntity.builder()
-            .id(1L)
-            .owner("batman")
-            .startedAt(startedAt.toInstant())
-            .startedAtZoneId(startedAt.getZone())
-            .comment("awesome comment")
-            .isBreak(true)
-            .build();
-
-        when(timeClockRepository.findByOwnerAndStoppedAtIsNull("batman")).thenReturn(Optional.of(runningTimeClockEntity));
-
-        final TimeClockEntity stoppedTimeClockEntity = TimeClockEntity.builder(runningTimeClockEntity)
-            .stoppedAt(stoppedAt.toInstant())
-            .stoppedAtZoneId(stoppedAt.getZone())
-            .build();
-
-        when(timeClockRepository.save(runningTimeClockEntity)).thenReturn(stoppedTimeClockEntity);
-
-        when(userSettingsProvider.zoneId()).thenReturn(ZoneId.of("Europe/Berlin"));
+        when(timeClockRepository.findByOwnerAndStoppedAtIsNull("batman")).thenReturn(Optional.of(runningTimeClockEntity(startedAt)));
+        when(timeClockRepository.stopIfRunning(1L, stoppedAt.toInstant(), "Europe/Berlin")).thenReturn(1);
+        when(userSettingsProvider.zoneId()).thenReturn(ZONED_ID_BERLIN);
 
         sut.stopTimeClock(userIdComposite);
 
         verify(timeEntryService).createTimeEntry(userLocalId, "awesome comment", startedAt, stoppedAt, true);
-    }
-
-    @Test
-    void ensureStopTimeClockPublishesTimeClockStoppedEvent() {
-
-        final Instant now = Instant.now();
-        final Instant startedAtInstant = now.minusSeconds(120);
-        final ZonedDateTime startedAt = ZonedDateTime.ofInstant(startedAtInstant, ZONED_ID_BERLIN);
-        final ZonedDateTime stoppedAt = ZonedDateTime.ofInstant(now, ZONED_ID_BERLIN);
-
-        final UserId userId = new UserId("batman");
-        final UserLocalId userLocalId = new UserLocalId(1L);
-        final UserIdComposite userIdComposite = new UserIdComposite(userId, userLocalId);
-
-        final TimeClockEntity runningTimeClockEntity = TimeClockEntity.builder()
-            .id(1L)
-            .owner("batman")
-            .startedAt(startedAt.toInstant())
-            .startedAtZoneId(startedAt.getZone())
-            .comment("awesome comment")
-            .isBreak(true)
-            .build();
-
-        when(timeClockRepository.findByOwnerAndStoppedAtIsNull("batman")).thenReturn(Optional.of(runningTimeClockEntity));
-
-        final TimeClockEntity stoppedTimeClockEntity = TimeClockEntity.builder(runningTimeClockEntity)
-            .stoppedAt(stoppedAt.toInstant())
-            .stoppedAtZoneId(stoppedAt.getZone())
-            .build();
-
-        when(timeClockRepository.save(runningTimeClockEntity)).thenReturn(stoppedTimeClockEntity);
-
-        when(userSettingsProvider.zoneId()).thenReturn(ZoneId.of("Europe/Berlin"));
-
-        sut.stopTimeClock(userIdComposite);
 
         final ArgumentCaptor<TimeClockStoppedEvent> eventCaptor = ArgumentCaptor.forClass(TimeClockStoppedEvent.class);
         verify(applicationEventPublisher).publishEvent(eventCaptor.capture());
@@ -326,6 +221,34 @@ class TimeClockServiceTest {
             assertThat(event.comment()).isEqualTo("awesome comment");
             assertThat(event.isBreak()).isTrue();
         });
+    }
+
+    @Test
+    void ensureStopTimeClockDoesNotCreateASecondTimeEntryWhenStoppedConcurrently() {
+
+        final ZonedDateTime startedAt = ZonedDateTime.ofInstant(clock.instant().minusSeconds(120), ZONED_ID_BERLIN);
+        final UserIdComposite userIdComposite = new UserIdComposite(new UserId("batman"), new UserLocalId(1L));
+
+        // the running time clock has been read by two requests, the other one stopped it first
+        when(timeClockRepository.findByOwnerAndStoppedAtIsNull("batman")).thenReturn(Optional.of(runningTimeClockEntity(startedAt)));
+        when(timeClockRepository.stopIfRunning(any(), any(), any())).thenReturn(0);
+        when(userSettingsProvider.zoneId()).thenReturn(ZONED_ID_BERLIN);
+
+        sut.stopTimeClock(userIdComposite);
+
+		verify(timeEntryService, never()).createTimeEntry(any(), any(), any(), any(), anyBoolean());
+        verifyNoInteractions(applicationEventPublisher);
+    }
+
+    private static TimeClockEntity runningTimeClockEntity(ZonedDateTime startedAt) {
+        return TimeClockEntity.builder()
+            .id(1L)
+            .owner("batman")
+            .startedAt(startedAt.toInstant())
+            .startedAtZoneId(startedAt.getZone())
+            .comment("awesome comment")
+            .isBreak(true)
+            .build();
     }
 
     @Test

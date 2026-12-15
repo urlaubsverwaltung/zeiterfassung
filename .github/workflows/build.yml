@@ -112,6 +112,7 @@ jobs:
         with:
           name: zeiterfassung-failed-ui-tests-${{ matrix.browser }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/ui-test/${{matrix.browser}}/FAILED-*
+          retention-days: 7
 
   a11y-test:
     name: Accessibility Test
@@ -146,3 +147,4 @@ jobs:
         with:
           name: failed-a11y-tests-${{ matrix.browser }}-${{ github.run_attempt }}
           path: target/a11y-test/**/FAILED-*
+          retention-days: 7
