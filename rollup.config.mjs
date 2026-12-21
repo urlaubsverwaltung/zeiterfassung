@@ -2,7 +2,8 @@ import { rimraf } from "rimraf";
 import postcss from "rollup-plugin-postcss";
 import resolve from "@rollup/plugin-node-resolve";
 import commonjs from "@rollup/plugin-commonjs";
-import esbuild from "rollup-plugin-esbuild";
+import typescript from "@rollup/plugin-typescript";
+import terser from "@rollup/plugin-terser";
 import glob from "fast-glob";
 
 const paths = {
@@ -41,10 +42,8 @@ export default {
       browser: true,
     }),
     commonjs(),
-    esbuild({
-      sourceMap: true,
-      minify: process.env.NODE_ENV === "production",
-    }),
+    typescript({ compilerOptions: { inlineSources: true } }),
+    process.env.NODE_ENV === "production" && terser(),
   ],
 };
 
