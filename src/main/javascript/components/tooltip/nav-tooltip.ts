@@ -1,14 +1,14 @@
 /**
- * Imperative, delegation-based tooltip used by the collapsed navigation.
- *
- * A single shared popover element is reused for every anchor. Anchors opt in via a `title`
- * (migrated to `data-title` so the browser doesn't render its own tooltip) and an optional
- * `data-tooltip-delay`. This is intentionally separate from the declarative `z-tooltip`
- * web component: the navigation needs to add/remove tooltips imperatively as it collapses
- * and expands, and wants a hover delay so they don't flash while scanning the rail.
- *
- * https://www.nngroup.com/articles/tooltip-guidelines/
- */
+Imperative, delegation-based tooltip used by the collapsed navigation.
+
+A single shared popover element is reused for every anchor. Anchors opt in via a `title`
+(migrated to `data-title` so the browser doesn't render its own tooltip) and an optional
+`data-tooltip-delay`. This is intentionally separate from the declarative `z-tooltip`
+web component: the navigation needs to add/remove tooltips imperatively as it collapses
+and expands, and wants a hover delay so they don't flash while scanning the rail.
+
+https://www.nngroup.com/articles/tooltip-guidelines/
+*/
 
 const HOVER_SHOW_DELAY_MS = 300;
 const FADE_OUT_MS = 100;
@@ -233,10 +233,12 @@ function prefersReducedMotion() {
 }
 
 function ensureMigratedTitle(anchor: HTMLElement): void {
-  if (anchor.hasAttribute("title")) {
-    anchor.dataset.title = anchor.getAttribute("title") ?? "";
-    anchor.removeAttribute("title");
+  if (!anchor.hasAttribute("title")) {
+    return;
   }
+
+  anchor.dataset.title = anchor.getAttribute("title") ?? "";
+  anchor.removeAttribute("title");
 }
 
 function closestTooltipAnchor(
@@ -255,8 +257,8 @@ function closestTooltipAnchor(
 }
 
 /**
- * Prepares the given element to show a tooltip on hover.
- */
+Prepares the given element to show a tooltip on hover.
+*/
 export function prepareTooltip(
   element: HTMLElement,
   { text, placement, delay }: TooltipOptions,
@@ -275,8 +277,8 @@ export function prepareTooltip(
 }
 
 /**
- * Removes everything tooltip related from the given element.
- */
+Removes everything tooltip related from the given element.
+*/
 export function disposeTooltip(element: HTMLElement): void {
   element.removeAttribute("title");
   delete element.dataset.title;

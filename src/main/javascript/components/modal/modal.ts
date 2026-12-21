@@ -3,13 +3,13 @@ import { preserveScrollOnce } from "./modal-preserve-scroll-once";
 const MODAL_TURBO_FRAME = "#frame-modal";
 
 /**
- * Progressively enhance the modal (see thymeleaf modal template).
- *
- * <ul>
- *   <li>it will be wrapped with a <code>dialog</code> element</li>
- *   <li>pressing ESC will close the dialog</li>
- * </ul>
- */
+Progressively enhance the modal (see thymeleaf modal template).
+
+<ul>
+  <li>it will be wrapped with a <code>dialog</code> element</li>
+  <li>pressing ESC will close the dialog</li>
+</ul>
+*/
 export function enhanceModal() {
   globalThis.addEventListener("popstate", () => {
     // given use case:
@@ -36,16 +36,17 @@ export function enhanceModal() {
   // --> close modal on click without reloading html
   document.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
-    if (
+    if (!(
       // dialog is only rendered when modal has been called on the page with enabled JavaScript.
       // opening a page with a URL rendering a modal does NOT render the <dialog>
       // (in this case the page is reloaded clicking the close button)
-      target.closest("dialog") &&
-      target.closest("[data-modal-close-button]")
-    ) {
-      event.preventDefault(); // prevent form submit
-      closeModal();
+      target.closest("dialog") && target.closest("[data-modal-close-button]")
+    )) {
+      return;
     }
+
+    event.preventDefault(); // prevent form submit
+    closeModal();
   });
 
   // --> close modal when Escape is pressed
@@ -68,19 +69,19 @@ export function enhanceModal() {
       // @ts-expect-error renderMethod exists
       const renderMethod = event.detail.renderMethod;
       if (renderMethod === "replace") {
-        const currentlyShowingDialog = Boolean(currentFrame.innerHTML.trim());
-        const nextShowingDialog = Boolean(newFrame.innerHTML.trim());
+        const isCurrentlyShowingDialog = Boolean(currentFrame.innerHTML.trim());
+        const isNextShowingDialog = Boolean(newFrame.innerHTML.trim());
 
         // next showing dialog could contain constraint validation errors
         // in this case turbo doesn't update the history, and we don't have to touch it either.
-        if (currentlyShowingDialog && !nextShowingDialog) {
+        if (isCurrentlyShowingDialog && !isNextShowingDialog) {
           // rendering the dialog advances history. (to be able to close the dialog with back-button)
           // --
           // closing the dialog via submit or close, sends a request to the server
           // which answers with an empty frame-modal. due to the request the history stack is replaced (by turbo).
           // without calling history.back() here, the user would still be on the same view going backwards the first time.
           // therefore we have to go back first programmatically :)
-          globalThis.history.back();
+          history.back();
         }
 
         const dialog = document.createElement("dialog");
@@ -106,11 +107,13 @@ export function enhanceModal() {
 function closeModal() {
   // we only have ONE dialog and I think this should only be one for some time
   const dialog = document.querySelector("dialog");
-  if (dialog) {
-    // well... this presupposes that modals are always handled with URLs. hmm...
-    preserveScrollOnce();
-    globalThis.history.back();
+  if (!dialog) {
+    return;
   }
+
+  // well... this presupposes that modals are always handled with URLs. hmm...
+  preserveScrollOnce();
+  history.back();
 }
 
 function inputElementFocused() {
