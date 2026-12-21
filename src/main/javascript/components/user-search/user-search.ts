@@ -170,8 +170,7 @@ export class UserSearch extends HTMLElement {
     } else if (count === 1) {
       message = this.dataset.messageResultsOne ?? "";
     } else {
-      message = (this.dataset.messageResultsOther ?? "").replace(
-        "{0}",
+      message = (this.dataset.messageResultsOther ?? "").replace("{0}", () =>
         String(count),
       );
     }
