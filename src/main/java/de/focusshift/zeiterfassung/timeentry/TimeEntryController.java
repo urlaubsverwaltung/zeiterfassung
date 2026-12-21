@@ -279,6 +279,13 @@ class TimeEntryController implements HasTimeClock, HasLaunchpad, HasUserSearch {
         }
     }
 
+    private void assertTimeEntryNotLocked(CurrentOidcUser currentUser, TimeEntry timeEntry) {
+        if (timeEntryLockService.isLocked(timeEntry.start())
+            && !timeEntryLockService.isUserAllowedToBypassLock(currentUser.getRoles())) {
+            throw new AccessDeniedException("You are not allowed to delete the locked timeEntry %s.".formatted(timeEntry.id().value()));
+        }
+    }
+
     private static void assertTimeEntryOwner(TimeEntry timeEntry, UserLocalId ownerLocalId) {
         if (!timeEntry.userIdComposite().localId().equals(ownerLocalId)) {
             throw new NotFoundException("Could not find timeEntry %s of user %s.".formatted(timeEntry.id().value(), ownerLocalId.value()));
@@ -388,6 +395,8 @@ class TimeEntryController implements HasTimeClock, HasLaunchpad, HasUserSearch {
             throw new AccessDeniedException("You are not allowed to delete timeEntry %s.".formatted(timeEntryIdValue));
         }
 
+        assertTimeEntryNotLocked(currentUser, timeEntry);
+
         timeEntryService.deleteTimeEntry(timeEntryId);
 
         final YearAndWeek timeEntryWeek = weekOf(timeEntry.start().toLocalDate());
@@ -421,6 +430,7 @@ class TimeEntryController implements HasTimeClock, HasLaunchpad, HasUserSearch {
 
         assertTimeEntryAccess(currentUser, timeEntry);
         assertTimeEntryOwner(timeEntry, new UserLocalId(ownerLocalIdValue));
+        assertTimeEntryNotLocked(currentUser, timeEntry);
 
         final UserLocalId ownerLocalId = timeEntry.userIdComposite().localId();
 
