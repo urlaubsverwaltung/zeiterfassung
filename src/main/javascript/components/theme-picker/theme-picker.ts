@@ -13,28 +13,31 @@ let darkTheme =
   html.classList.contains("theme-dark") ||
   (html.classList.contains("theme-system") && mediaQueryDark.matches);
 
-userSettingsForm.addEventListener("change", function (event) {
+userSettingsForm.addEventListener("change", async function (event) {
   const target = event.target as HTMLInputElement;
+  if (target.name !== "theme") {
+    return;
+  }
 
-  if (target.name === "theme") {
-    const value = target.value;
+  const value = target.value;
 
-    html.classList.toggle("theme-system", /system/i.test(value));
+  html.classList.toggle("theme-system", /system/i.test(value));
 
-    darkTheme = /system/i.test(value)
-      ? mediaQueryDark.matches
-      : /dark/i.test(value);
-    render();
+  darkTheme = /system/i.test(value)
+    ? mediaQueryDark.matches
+    : /dark/i.test(value);
+  render();
 
-    post(userSettingsForm.action, new FormData(userSettingsForm))
-      .then(function (response) {
-        if (!response.ok || response.status < 200 || response.status >= 300) {
-          console.log("theme change could not be persisted.");
-        }
-      })
-      .catch(function () {
-        console.log("theme change could not be persisted.");
-      });
+  try {
+    const response = await post(
+      userSettingsForm.action,
+      new FormData(userSettingsForm),
+    );
+    if (!response.ok || response.status < 200 || response.status >= 300) {
+      console.log("theme change could not be persisted.");
+    }
+  } catch {
+    console.log("theme change could not be persisted.");
   }
 });
 
