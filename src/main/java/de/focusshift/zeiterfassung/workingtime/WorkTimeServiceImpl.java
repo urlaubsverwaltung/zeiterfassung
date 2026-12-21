@@ -8,6 +8,7 @@ import de.focusshift.zeiterfassung.user.UserIdComposite;
 import de.focusshift.zeiterfassung.usermanagement.User;
 import de.focusshift.zeiterfassung.usermanagement.UserLocalId;
 import de.focusshift.zeiterfassung.usermanagement.UserManagementService;
+import de.focusshift.zeiterfassung.usermanagement.UserNotFoundException;
 import jakarta.annotation.Nullable;
 import org.slf4j.Logger;
 import org.springframework.context.ApplicationEventPublisher;
@@ -356,7 +357,7 @@ class WorkTimeServiceImpl implements WorkingTimeService {
 
     private User findUser(UserLocalId userLocalId) {
         return userManagementService.findUserByLocalId(userLocalId)
-            .orElseThrow(() -> new IllegalStateException("expected user=%s to exist. but got nothing.".formatted(userLocalId)));
+            .orElseThrow(() -> new UserNotFoundException(userLocalId));
     }
 
     private String workdayToDurationString(@Nullable PlannedWorkingHours plannedWorkingHours) {

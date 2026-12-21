@@ -81,7 +81,7 @@ class OvertimeAccountServiceImpl implements OvertimeAccountService {
 
     private User findUser(UserLocalId userLocalId) {
         return userManagementService.findUserByLocalId(userLocalId)
-            .orElseThrow(() -> new IllegalStateException("expected user=%s to exist. But got nothing.".formatted(userLocalId)));
+            .orElseThrow(() -> new UserNotFoundException(userLocalId));
     }
 
     private static OvertimeAccount defaultOvertimeAccount(UserIdComposite userIdComposite) {

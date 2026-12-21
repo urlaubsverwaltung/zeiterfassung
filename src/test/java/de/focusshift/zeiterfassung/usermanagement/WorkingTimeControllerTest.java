@@ -567,6 +567,17 @@ class WorkingTimeControllerTest implements ControllerTest {
             .andExpect(redirectedUrl("/users/42/working-time"));
     }
 
+    @Test
+    void ensureGetUnknownWorkingTimeIsNotFound() throws Exception {
+
+        final UserIdComposite userIdComposite = new UserIdComposite(new UserId("uuid"), new UserLocalId(42L));
+
+        perform(get("/users/42/working-time/{workingTimeId}", UUID.randomUUID())
+            .with(oidcSubject(userIdComposite, List.of(ZEITERFASSUNG_USER, ZEITERFASSUNG_WORKING_TIME_EDIT_ALL)))
+        )
+            .andExpect(status().isNotFound());
+    }
+
     private FederalStateSettings federalStateSettings(FederalState globalFederalState) {
         return new FederalStateSettings(globalFederalState, false);
     }

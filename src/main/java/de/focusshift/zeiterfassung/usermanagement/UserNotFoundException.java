@@ -2,12 +2,15 @@ package de.focusshift.zeiterfassung.usermanagement;
 
 import de.focusshift.zeiterfassung.user.UserId;
 import de.focusshift.zeiterfassung.user.UserIdComposite;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 /**
- * Thrown when a user could not be found. This exception should be handled in a {@linkplain org.springframework.web.bind.annotation.ControllerAdvice}
- * or {@linkplain org.springframework.web.bind.annotation.RestControllerAdvice}.
+ * Thrown when a user could not be found, answered with 404 when it reaches the web layer.
  */
-public class UserNotFoundException extends Exception {
+@ResponseStatus(NOT_FOUND)
+public class UserNotFoundException extends RuntimeException {
 
     public UserNotFoundException(UserIdComposite userIdComposite) {
         super("could not find user=%s".formatted(userIdComposite));

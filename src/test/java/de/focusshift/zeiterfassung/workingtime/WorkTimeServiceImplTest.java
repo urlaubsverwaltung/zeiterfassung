@@ -9,6 +9,7 @@ import de.focusshift.zeiterfassung.user.UserIdComposite;
 import de.focusshift.zeiterfassung.usermanagement.User;
 import de.focusshift.zeiterfassung.usermanagement.UserLocalId;
 import de.focusshift.zeiterfassung.usermanagement.UserManagementService;
+import de.focusshift.zeiterfassung.usermanagement.UserNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -178,6 +179,12 @@ class WorkTimeServiceImplTest {
 
     @Nested
     class GetAllWorkingTimesByUser {
+
+        @Test
+        void throwsWhenUserIsUnknown() {
+            final UserLocalId userLocalId = new UserLocalId(1L);
+            assertThatThrownBy(() -> sut.getAllWorkingTimesByUser(userLocalId)).isInstanceOf(UserNotFoundException.class);
+        }
 
         @Test
         void returnsDefaultAndPersistsIt() {

@@ -42,6 +42,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -302,6 +303,32 @@ class PermissionsControllerTest implements ControllerTest {
         verify(sessionService).markSessionToReloadAuthorities(userLocalId);
     }
 
+    @Test
+    void ensureGetOfUnknownUserIsNotFound() throws Exception {
+
+        final UserIdComposite batmanIdComposite = new UserIdComposite(new UserId("batman"), new UserLocalId(1337L));
+
+        perform(get(PERMISSIONS_URL_TEMPLATE, 42L)
+            .with(oidcSubject(batmanIdComposite, List.of(ZEITERFASSUNG_USER, ZEITERFASSUNG_PERMISSIONS_EDIT_ALL)))
+        )
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void ensureUpdatePermissionOfUnknownUserIsNotFound() throws Exception {
+
+        final UserIdComposite batmanIdComposite = new UserIdComposite(new UserId("batman"), new UserLocalId(1337L));
+        final UserLocalId unknownLocalId = new UserLocalId(42L);
+        when(userManagementService.updateUserPermissions(eq(unknownLocalId), any())).thenThrow(new UserNotFoundException(unknownLocalId));
+
+        perform(post(PERMISSIONS_URL_TEMPLATE, unknownLocalId.value())
+            .with(oidcSubject(batmanIdComposite, List.of(ZEITERFASSUNG_USER, ZEITERFASSUNG_PERMISSIONS_EDIT_ALL)))
+            .param("viewReportAll", "true")
+        )
+            .andExpect(status().isNotFound());
+
+        verifyNoInteractions(sessionService);
+    }
 
     private ResultActions perform(MockHttpServletRequestBuilder builder) throws Exception {
 
