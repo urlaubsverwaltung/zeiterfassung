@@ -354,10 +354,10 @@ function frameRenderEvent(event: Partial<TurboFrameRenderEvent>) {
   } as TurboFrameRenderEvent;
 }
 
-function createModalFrame(innerHtml?: string): FrameElement {
+function createModalFrame(innerHtml = ""): FrameElement {
   const frame = document.createElement("turbo-frame");
   frame.setAttribute("id", "frame-modal");
-  frame.innerHTML = innerHtml ?? "";
+  frame.innerHTML = innerHtml;
   return frame;
 }
 
