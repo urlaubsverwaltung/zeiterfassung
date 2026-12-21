@@ -11,6 +11,7 @@ import de.focusshift.zeiterfassung.settings.FederalStateSettingsService;
 import de.focusshift.zeiterfassung.timeclock.HasTimeClock;
 import de.focusshift.zeiterfassung.workingtime.WorkingTime;
 import de.focusshift.zeiterfassung.workingtime.WorkingTimeId;
+import de.focusshift.zeiterfassung.workingtime.WorkingTimeNotFoundException;
 import de.focusshift.zeiterfassung.workingtime.WorkingTimeService;
 import org.slf4j.Logger;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -119,7 +120,7 @@ class WorkingTimeController implements HasTimeClock, HasLaunchpad, HasUserSearch
 
         final WorkingTime workingTime = allWorkingTimes.stream()
             .filter(candidate -> candidate.id().equals(workingTimeId)).findFirst()
-            .orElseThrow(() -> new IllegalStateException("could not find working time with id=" + workingTimeIdValue));
+            .orElseThrow(() -> new WorkingTimeNotFoundException(workingTimeId));
 
         final WorkingTimeDto workingTimeDto = workingTimeToDto(workingTime);
 
@@ -317,7 +318,7 @@ class WorkingTimeController implements HasTimeClock, HasLaunchpad, HasUserSearch
         final UserDto selectedUser = users.stream().filter(u -> u.id() == userId)
             .findFirst()
             .or(() -> userManagementService.findUserByLocalId(new UserLocalId(userId)).map(UserManagementController::userToDto))
-            .orElseThrow(() -> new IllegalArgumentException("could not find person=%s".formatted(userId)));
+            .orElseThrow(() -> new UserNotFoundException(new UserLocalId(userId)));
 
         final FederalState globalFederalState = federalStateSettings.federalState();
 

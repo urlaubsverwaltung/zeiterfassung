@@ -93,13 +93,9 @@ class PermissionsController implements HasLaunchpad, HasTimeClock, HasUserSearch
 
         final UserLocalId userLocalId = new UserLocalId(userId);
 
-        try {
-            final Set<SecurityRole> newPermissions = permissionsDtoToSecurityRoles(permissionsDto);
-            userManagementService.updateUserPermissions(userLocalId, newPermissions);
-            sessionService.markSessionToReloadAuthorities(userLocalId);
-        } catch (UserNotFoundException e) {
-            throw new IllegalArgumentException("could not find person=%s".formatted(userLocalId));
-        }
+        final Set<SecurityRole> newPermissions = permissionsDtoToSecurityRoles(permissionsDto);
+        userManagementService.updateUserPermissions(userLocalId, newPermissions);
+        sessionService.markSessionToReloadAuthorities(userLocalId);
 
         prepareGetRequestModel(model, query, userId, this::userToPermissionsDto, currentUser);
 
@@ -115,7 +111,7 @@ class PermissionsController implements HasLaunchpad, HasTimeClock, HasUserSearch
             .filter(u -> u.userLocalId().value().equals(selectedUserIdValue))
             .findFirst()
             .or(() -> userManagementService.findUserByLocalId(selectedUserId))
-            .orElseThrow(() -> new IllegalArgumentException("could not find person=%s".formatted(selectedUserId)));
+            .orElseThrow(() -> new UserNotFoundException(selectedUserId));
 
         final UserDto selectedUserDto = userToDto(selectedUser);
         final List<UserDto> allUserDtos = allUsers

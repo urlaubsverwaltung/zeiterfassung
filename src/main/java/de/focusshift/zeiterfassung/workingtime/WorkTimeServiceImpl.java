@@ -8,6 +8,7 @@ import de.focusshift.zeiterfassung.user.UserIdComposite;
 import de.focusshift.zeiterfassung.usermanagement.User;
 import de.focusshift.zeiterfassung.usermanagement.UserLocalId;
 import de.focusshift.zeiterfassung.usermanagement.UserManagementService;
+import de.focusshift.zeiterfassung.usermanagement.UserNotFoundException;
 import jakarta.annotation.Nullable;
 import org.slf4j.Logger;
 import org.springframework.context.ApplicationEventPublisher;
@@ -126,7 +127,7 @@ class WorkTimeServiceImpl implements WorkingTimeService {
     public WorkingTime updateWorkingTime(WorkingTimeId workingTimeId, @Nullable LocalDate validFrom, FederalState federalState, @Nullable Boolean worksOnPublicHoliday, EnumMap<DayOfWeek, Duration> workdays) {
 
         final WorkingTimeEntity entity = repository.findById(workingTimeId.uuid())
-            .orElseThrow(() -> new IllegalStateException("could not find working-time with id=%s".formatted(workingTimeId)));
+            .orElseThrow(() -> new WorkingTimeNotFoundException(workingTimeId));
 
         if (entity.getValidFrom() == null) {
             LOG.info("ignore updating validFrom of very first workingTime={}", workingTimeId);
@@ -157,7 +158,7 @@ class WorkTimeServiceImpl implements WorkingTimeService {
     public boolean deleteWorkingTime(WorkingTimeId workingTimeId) {
 
         final WorkingTimeEntity toDelete = repository.findById(workingTimeId.uuid())
-            .orElseThrow(() -> new IllegalStateException("could not find WorkingTime=" + workingTimeId));
+            .orElseThrow(() -> new WorkingTimeNotFoundException(workingTimeId));
 
         if (toDelete.getValidFrom() == null) {
             LOG.info("cannot delete WorkingTime={} because it is the very first one.", workingTimeId);
@@ -356,7 +357,7 @@ class WorkTimeServiceImpl implements WorkingTimeService {
 
     private User findUser(UserLocalId userLocalId) {
         return userManagementService.findUserByLocalId(userLocalId)
-            .orElseThrow(() -> new IllegalStateException("expected user=%s to exist. but got nothing.".formatted(userLocalId)));
+            .orElseThrow(() -> new UserNotFoundException(userLocalId));
     }
 
     private String workdayToDurationString(@Nullable PlannedWorkingHours plannedWorkingHours) {

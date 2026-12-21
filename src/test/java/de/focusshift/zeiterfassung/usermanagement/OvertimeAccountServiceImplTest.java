@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -65,6 +66,12 @@ class OvertimeAccountServiceImplTest {
         assertThat(overtimeAccount.userIdComposite()).isEqualTo(userIdComposite);
         assertThat(overtimeAccount.isAllowed()).isTrue();
         assertThat(overtimeAccount.getMaxAllowedOvertime()).hasValue(Duration.ofHours(1337));
+    }
+
+    @Test
+    void ensureGetOvertimeAccountThrowsWhenUserIsUnknown() {
+        final UserLocalId userLocalId = new UserLocalId(1L);
+        assertThatThrownBy(() -> sut.getOvertimeAccount(userLocalId)).isInstanceOf(UserNotFoundException.class);
     }
 
     @Test

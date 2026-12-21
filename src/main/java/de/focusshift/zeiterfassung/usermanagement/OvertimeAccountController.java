@@ -127,7 +127,7 @@ class OvertimeAccountController implements HasLaunchpad, HasTimeClock, HasUserSe
             .filter(u -> u.id() == userId)
             .findFirst()
             .or(() -> userManagementService.findUserByLocalId(userLocalId).map(UserManagementController::userToDto))
-            .orElseThrow(() -> new IllegalArgumentException("could not find person=%s".formatted(userId)));
+            .orElseThrow(() -> new UserNotFoundException(userLocalId));
 
         model.addAttribute("section", "overtime");
         model.addAttribute("query", query);

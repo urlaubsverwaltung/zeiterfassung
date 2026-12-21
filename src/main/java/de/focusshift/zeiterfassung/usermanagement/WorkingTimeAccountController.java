@@ -126,7 +126,7 @@ class WorkingTimeAccountController implements HasTimeClock, HasLaunchpad, HasUse
         final UserDto selectedUser = users.stream().filter(u -> u.id() == userId)
             .findFirst()
             .or(() -> userManagementService.findUserByLocalId(new UserLocalId(userId)).map(UserManagementController::userToDto))
-            .orElseThrow(() -> new IllegalArgumentException("could not find person=%s".formatted(userId)));
+            .orElseThrow(() -> new UserNotFoundException(new UserLocalId(userId)));
 
         final FederalState globalFederalState = federalStateSettings.federalState();
 
