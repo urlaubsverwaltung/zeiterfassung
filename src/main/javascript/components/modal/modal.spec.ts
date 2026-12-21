@@ -50,18 +50,25 @@ describe("modal", () => {
     vitest
       .spyOn(document, "addEventListener")
       .mockImplementation((event, handler) => {
-        if (event === "click") {
-          clickListener = handler as Listener<MouseEvent>;
-        }
-        if (event === "keyup") {
-          keyupListener = handler as Listener<KeyboardEvent>;
-        }
-        if (event === "turbo:before-frame-render") {
-          turboBeforeFrameRenderListener =
-            handler as Listener<TurboBeforeFrameRenderEvent>;
-        }
-        if (event === "turbo:frame-render") {
-          turboFrameRenderListener = handler as Listener<TurboFrameRenderEvent>;
+        switch (event) {
+          case "click": {
+            clickListener = handler as Listener<MouseEvent>;
+            break;
+          }
+          case "keyup": {
+            keyupListener = handler as Listener<KeyboardEvent>;
+            break;
+          }
+          case "turbo:before-frame-render": {
+            turboBeforeFrameRenderListener =
+              handler as Listener<TurboBeforeFrameRenderEvent>;
+            break;
+          }
+          case "turbo:frame-render": {
+            turboFrameRenderListener =
+              handler as Listener<TurboFrameRenderEvent>;
+            break;
+          }
         }
       });
   });
@@ -71,9 +78,7 @@ describe("modal", () => {
   });
 
   afterEach(() => {
-    while (document.body.firstChild) {
-      document.body.firstChild.remove();
-    }
+    document.body.replaceChildren();
     vitest.clearAllMocks();
     activeElement = undefined as unknown as HTMLElement;
     popstateListener = undefined as unknown as () => void;
@@ -356,10 +361,10 @@ function frameRenderEvent(event: Partial<TurboFrameRenderEvent>) {
   } as TurboFrameRenderEvent;
 }
 
-function createModalFrame(innerHtml?: string): FrameElement {
+function createModalFrame(innerHtml = ""): FrameElement {
   const frame = document.createElement("turbo-frame");
   frame.setAttribute("id", "frame-modal");
-  frame.innerHTML = innerHtml ?? "";
+  frame.innerHTML = innerHtml;
   return frame;
 }
 

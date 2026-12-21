@@ -9,25 +9,13 @@ export class UserSearch extends HTMLElement {
   #cleanup = () => {};
   #popoverVisible = false;
 
-  get #searchInput(): HTMLInputElement {
-    return this.querySelector("input[type=search]")!;
-  }
-
-  get #submitButton(): HTMLButtonElement {
-    return this.querySelector("[type=submit]")!;
-  }
-
-  get #statusRegion(): HTMLElement {
-    return this.querySelector("[data-user-search-status]")!;
-  }
-
   connectedCallback() {
-    let loading = false;
+    let isLoading = false;
 
     this.addEventListener("submit", () => {
-      loading = true;
+      isLoading = true;
       setTimeout(() => {
-        if (loading) {
+        if (isLoading) {
           this.#submitButton.classList.add("button--loading");
         }
       }, 100);
@@ -43,37 +31,37 @@ export class UserSearch extends HTMLElement {
     // show popover on initial submit.
     // subsequent renders can be ignored since content is updated, not the popover itself.
     const handleFrameRender = (event: TurboFrameRenderEvent) => {
-      loading = false;
+      isLoading = false;
       this.#submitButton.classList.remove("button--loading");
-      if (
-        // @ts-expect-error matches exists...
-        event.target?.matches("[id=frame-users-suggestions]")
-      ) {
-        if (!this.#popoverVisible) {
-          this.#showSuggestionsPopover();
-        }
-        this.#announceResultCount();
+      const target = event.target as HTMLElement;
+      if (!target.matches("[id=frame-users-suggestions]")) {
+        return;
       }
+
+      if (!this.#popoverVisible) {
+        this.#showSuggestionsPopover();
+      }
+      this.#announceResultCount();
     };
 
     // suggestion popover should not be closed
     // when a suggestion link is supposed to be clicked
-    let pointerdownSuggestionLink = false;
+    let isPointerdownSuggestionLink = false;
 
     const handleGlobalPointerdown = (event: PointerEvent) => {
       const target = event.target as HTMLElement;
-      pointerdownSuggestionLink = Boolean(
+      isPointerdownSuggestionLink = Boolean(
         target.closest("a") && this.contains(target),
       );
     };
 
     const handleGlobalPointerup = () => {
-      pointerdownSuggestionLink = false;
+      isPointerdownSuggestionLink = false;
     };
 
     const handleThisFocusout = (event: FocusEvent) => {
       if (
-        !pointerdownSuggestionLink &&
+        !isPointerdownSuggestionLink &&
         !this.contains(event.relatedTarget as HTMLElement)
       ) {
         this.#hideSuggestionsPopover();
@@ -81,20 +69,11 @@ export class UserSearch extends HTMLElement {
     };
 
     const handleThisKeydown = (event: KeyboardEvent) => {
-      if (
-        event.key !== "ArrowDown" &&
-        event.key !== "ArrowUp" &&
-        event.key !== "Escape"
-      ) {
+      if (!["ArrowDown", "ArrowUp", "Escape"].includes(event.key)) {
         return;
       }
 
       const input = this.#searchInput;
-      const suggestions = [
-        ...(this.querySelectorAll(
-          "[data-user-search-suggestion]",
-        ) as unknown as HTMLElement[]),
-      ];
 
       if (event.key === "Escape") {
         event.preventDefault();
@@ -102,6 +81,12 @@ export class UserSearch extends HTMLElement {
         input.focus();
         return;
       }
+
+      const suggestions = [
+        ...(this.querySelectorAll(
+          "[data-user-search-suggestion]",
+        ) as unknown as HTMLElement[]),
+      ];
 
       if (!this.#popoverVisible || suggestions.length === 0) {
         return;
@@ -134,7 +119,7 @@ export class UserSearch extends HTMLElement {
     document.addEventListener("pointerup", handleGlobalPointerup);
     document.addEventListener("turbo:frame-render", handleFrameRender);
 
-    this.#cleanup = function () {
+    this.#cleanup = () => {
       this.removeEventListener("focusin", handleThisFocusin);
       this.removeEventListener("focusout", handleThisFocusout);
       this.removeEventListener("keydown", handleThisKeydown);
@@ -150,6 +135,18 @@ export class UserSearch extends HTMLElement {
 
   connectedMoveCallback() {
     // prevent connected/disconnected callbacks to be called when element is moved
+  }
+
+  get #searchInput(): HTMLInputElement {
+    return this.querySelector("input[type=search]")!;
+  }
+
+  get #submitButton(): HTMLButtonElement {
+    return this.querySelector("[type=submit]")!;
+  }
+
+  get #statusRegion(): HTMLElement {
+    return this.querySelector("[data-user-search-status]")!;
   }
 
   #showSuggestionsPopover() {
@@ -174,8 +171,7 @@ export class UserSearch extends HTMLElement {
     } else if (count === 1) {
       message = this.dataset.messageResultsOne ?? "";
     } else {
-      message = (this.dataset.messageResultsOther ?? "").replace(
-        "{0}",
+      message = (this.dataset.messageResultsOther ?? "").replace("{0}", () =>
         String(count),
       );
     }

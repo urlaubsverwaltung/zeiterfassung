@@ -3,17 +3,17 @@ export interface ResponseWithData<T> extends Response {
 }
 
 /**
- * This method does a POST request and internally handles app specific security aspects like CSRF.
- *
- * @param {string} url the endpoint for the request
- * @param {BodyInit} data data used as RequestBody
- * @param {RequestInit} [options]
- *              configure the request with meta info. please see [native fetch init parameter](https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/fetch#Parameters)
- *              for more detail.
- * @returns {Promise<ResponseWithData>}
- *              returns a promise eventually resolve with the original `Response` object enriched
- *              with a `data` attribute which contains the deserialized response data.
- */
+This method does a POST request and internally handles app specific security aspects like CSRF.
+
+@param {string} url the endpoint for the request
+@param {BodyInit} data data used as RequestBody
+@param {RequestInit} [options]
+             configure the request with meta info. please see [native fetch init parameter](https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/fetch#Parameters)
+             for more detail.
+@returns {Promise<ResponseWithData>}
+             returns a promise eventually resolve with the original `Response` object enriched
+             with a `data` attribute which contains the deserialized response data.
+*/
 export function post<T>(
   url: string | URL,
   data: BodyInit,
@@ -27,17 +27,17 @@ export function post<T>(
 }
 
 /**
- * This method does a PATCH request and internally handles app specific security aspects like CSRF.
- *
- * @param {string} url the endpoint for the request
- * @param {BodyInit} data data used as RequestBody
- * @param {RequestInit} [options]
- *              configure the request with meta info. please see [native fetch init parameter](https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/fetch#Parameters)
- *              for more detail.
- * @returns {Promise<ResponseWithData>}
- *              returns a promise eventually resolve with the original `Response` object enriched
- *              with a `data` attribute which contains the deserialized response data.
- */
+This method does a PATCH request and internally handles app specific security aspects like CSRF.
+
+@param {string} url the endpoint for the request
+@param {BodyInit} data data used as RequestBody
+@param {RequestInit} [options]
+             configure the request with meta info. please see [native fetch init parameter](https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/fetch#Parameters)
+             for more detail.
+@returns {Promise<ResponseWithData>}
+             returns a promise eventually resolve with the original `Response` object enriched
+             with a `data` attribute which contains the deserialized response data.
+*/
 export function patchJson<T>(
   url: string | URL,
   data: Record<string, unknown>,
@@ -55,11 +55,11 @@ export function patchJson<T>(
 }
 
 /**
- * This method does a GET request and internally handles app specific aspects.
- *
- * @param url
- * @param options
- */
+This method does a GET request and internally handles app specific aspects.
+
+@param url
+@param options
+*/
 export function doGet<T>(
   url: string | URL,
   options: RequestInit = {},

@@ -5,7 +5,9 @@ import "@duetds/date-picker/dist/collection/themes/default.css";
 // @ts-expect-error just do it
 import "./datepicker.css";
 
-/* override duetds default after adding default theme to DOM */
+/*
+override duetds default after adding default theme to DOM
+*/
 injectStyle(":root { --duet-z-index: var(--z-index-duet-datepicker) }");
 
 // register @duet/datepicker
@@ -16,8 +18,6 @@ export function createDatepicker(selector: string): HTMLDuetDatePickerElement {
   const dateElement: HTMLInputElement = document.getElementById(
     selector,
   ) as HTMLInputElement;
-  const duetDateElement: HTMLDuetDatePickerElement =
-    document.createElement("duet-date-picker");
 
   if (dateElement.value && !dateElement.dataset.isoValue) {
     throw new Error(
@@ -25,7 +25,10 @@ export function createDatepicker(selector: string): HTMLDuetDatePickerElement {
     );
   }
 
-  if (globalThis.navigator.language.slice(0, 2) === "de") {
+  const duetDateElement: HTMLDuetDatePickerElement =
+    document.createElement("duet-date-picker");
+
+  if (navigator.language.slice(0, 2) === "de") {
     duetDateElement.dateAdapter = dateAdapterDE;
     duetDateElement.localization =
       globalThis.zeiterfassung.datepicker.localization;

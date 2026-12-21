@@ -1,14 +1,14 @@
 /**
- * Imperative, delegation-based tooltip used by the collapsed navigation.
- *
- * A single shared popover element is reused for every anchor. Anchors opt in via a `title`
- * (migrated to `data-title` so the browser doesn't render its own tooltip) and an optional
- * `data-tooltip-delay`. This is intentionally separate from the declarative `z-tooltip`
- * web component: the navigation needs to add/remove tooltips imperatively as it collapses
- * and expands, and wants a hover delay so they don't flash while scanning the rail.
- *
- * https://www.nngroup.com/articles/tooltip-guidelines/
- */
+Imperative, delegation-based tooltip used by the collapsed navigation.
+
+A single shared popover element is reused for every anchor. Anchors opt in via a `title`
+(migrated to `data-title` so the browser doesn't render its own tooltip) and an optional
+`data-tooltip-delay`. This is intentionally separate from the declarative `z-tooltip`
+web component: the navigation needs to add/remove tooltips imperatively as it collapses
+and expands, and wants a hover delay so they don't flash while scanning the rail.
+
+https://www.nngroup.com/articles/tooltip-guidelines/
+*/
 
 const HOVER_SHOW_DELAY_MS = 300;
 const FADE_OUT_MS = 100;
@@ -195,35 +195,37 @@ function retargetTo(anchor: HTMLElement): void {
   tooltip.dataset.placement = placement;
   activeAnchor = anchor;
 
-  if (previousAnchorRect && !prefersReducedMotion()) {
-    const nextAnchorRect = anchor.getBoundingClientRect();
-    // both ends of a handoff share the same placement, so the reference point follows it
-    let dx;
-    let dy;
-    if (placement === "right") {
-      // tooltip is left-aligned right of anchor.right and vertically centered on the anchor
-      dx = previousAnchorRect.right - nextAnchorRect.right;
-      dy =
-        previousAnchorRect.top +
-        previousAnchorRect.height / 2 -
-        (nextAnchorRect.top + nextAnchorRect.height / 2);
-    } else {
-      // tooltip is centered horizontally over the anchor and bottom-aligned above anchor.top
-      dx =
-        previousAnchorRect.left +
-        previousAnchorRect.width / 2 -
-        (nextAnchorRect.left + nextAnchorRect.width / 2);
-      dy = previousAnchorRect.top - nextAnchorRect.top;
-    }
-    slideAnim = tooltip.animate(
-      [{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }],
-      {
-        duration: SLIDE_MS,
-        easing: "ease-out",
-        fill: "none",
-      },
-    );
+  if (!previousAnchorRect || prefersReducedMotion()) {
+    return;
   }
+
+  const nextAnchorRect = anchor.getBoundingClientRect();
+  // both ends of a handoff share the same placement, so the reference point follows it
+  let dx;
+  let dy;
+  if (placement === "right") {
+    // tooltip is left-aligned right of anchor.right and vertically centered on the anchor
+    dx = previousAnchorRect.right - nextAnchorRect.right;
+    dy =
+      previousAnchorRect.top +
+      previousAnchorRect.height / 2 -
+      (nextAnchorRect.top + nextAnchorRect.height / 2);
+  } else {
+    // tooltip is centered horizontally over the anchor and bottom-aligned above anchor.top
+    dx =
+      previousAnchorRect.left +
+      previousAnchorRect.width / 2 -
+      (nextAnchorRect.left + nextAnchorRect.width / 2);
+    dy = previousAnchorRect.top - nextAnchorRect.top;
+  }
+  slideAnim = tooltip.animate(
+    [{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }],
+    {
+      duration: SLIDE_MS,
+      easing: "ease-out",
+      fill: "none",
+    },
+  );
 }
 
 function prefersReducedMotion() {
@@ -233,30 +235,28 @@ function prefersReducedMotion() {
 }
 
 function ensureMigratedTitle(anchor: HTMLElement): void {
-  if (anchor.hasAttribute("title")) {
-    anchor.dataset.title = anchor.getAttribute("title") ?? "";
-    anchor.removeAttribute("title");
+  if (!anchor.hasAttribute("title")) {
+    return;
   }
+
+  anchor.dataset.title = anchor.getAttribute("title") ?? "";
+  anchor.removeAttribute("title");
 }
 
 function closestTooltipAnchor(
-  element: HTMLElement | null,
+  element: HTMLElement | undefined,
 ): HTMLElement | undefined {
-  if (!element) {
-    return undefined;
-  }
-  if (
-    element.getAttribute &&
-    (element.getAttribute("title") || element.dataset?.title)
-  ) {
-    return element;
-  }
-  return closestTooltipAnchor(element.parentElement);
+  // event target could be the document, which has no closest method
+  return (
+    element?.closest?.<HTMLElement>(
+      "[title]:not([title='']), [data-title]:not([data-title=''])",
+    ) ?? undefined
+  );
 }
 
 /**
- * Prepares the given element to show a tooltip on hover.
- */
+Prepares the given element to show a tooltip on hover.
+*/
 export function prepareTooltip(
   element: HTMLElement,
   { text, placement, delay }: TooltipOptions,
@@ -275,8 +275,8 @@ export function prepareTooltip(
 }
 
 /**
- * Removes everything tooltip related from the given element.
- */
+Removes everything tooltip related from the given element.
+*/
 export function disposeTooltip(element: HTMLElement): void {
   element.removeAttribute("title");
   delete element.dataset.title;

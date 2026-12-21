@@ -13,7 +13,7 @@ export default defineConfig(
 
   eslint.configs.recommended,
   tseslint.configs.recommended,
-  eslintPluginUnicorn.configs["flat/recommended"],
+  eslintPluginUnicorn.configs.recommended,
   eslintPluginPrettierRecommended,
   importX.flatConfigs.recommended,
   importX.flatConfigs.typescript,
@@ -47,6 +47,26 @@ export default defineConfig(
           },
         },
       ],
+      // public methods (e.g. custom element lifecycle callbacks) before private helpers
+      "unicorn/consistent-class-member-order": [
+        "error",
+        {
+          order: [
+            "static-field",
+            "static-block",
+            "static-method",
+            "private-field",
+            "public-field",
+            "constructor",
+            "public-method",
+            "private-method",
+          ],
+        },
+      ],
+      // module-level state in single-instance browser scripts is intended
+      "unicorn/no-top-level-assignment-in-function": "off",
+      // getHTML() is not supported by jsdom and setHTML() is not baseline yet
+      "unicorn/prefer-dom-node-html-methods": "off",
       "import-x/no-named-as-default": "off",
       "import-x/no-named-as-default-member": "off",
     },
