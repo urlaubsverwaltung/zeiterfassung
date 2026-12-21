@@ -45,9 +45,9 @@ export class ReportUserSelect extends HTMLAnchorElement {
       const target = event.target as HTMLElement;
       if (
         isExpanded &&
+        target !== targetElement &&
         target !== this &&
         !this.contains(target) &&
-        target !== targetElement &&
         !targetElement.contains(target)
       ) {
         hidePopup();
@@ -55,7 +55,7 @@ export class ReportUserSelect extends HTMLAnchorElement {
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && isExpanded) {
+      if (isExpanded && event.key === "Escape") {
         hidePopup();
       }
     });

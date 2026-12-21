@@ -37,7 +37,7 @@ export class DetailsDropdown extends HTMLDetailsElement {
           () => {
             if (
               !this.matches(":focus-within") &&
-              (document.activeElement !== document.body || !isContentClicked)
+              (!isContentClicked || document.activeElement !== document.body)
             ) {
               this.open = false;
             }
