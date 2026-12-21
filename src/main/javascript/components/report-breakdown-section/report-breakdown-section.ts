@@ -7,11 +7,10 @@ export class ReportBreakdownSection extends HTMLElement {
       const { date } = event.detail;
       for (const element of this.querySelectorAll("[data-date]")) {
         if (element.parentElement === this) {
-          if (!date || (element as HTMLElement).dataset.date === date) {
-            element.removeAttribute("hidden");
-          } else {
-            element.setAttribute("hidden", "");
-          }
+          element.toggleAttribute(
+            "hidden",
+            Boolean(date) && (element as HTMLElement).dataset.date !== date,
+          );
         }
       }
     };
