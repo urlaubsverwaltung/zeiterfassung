@@ -344,15 +344,16 @@ function addTooltips() {
   )) {
     // ignore submenu groups
     const li = element.closest("li");
-    if (li && !li.querySelector(".subnav-group")) {
-      const text = element.querySelector(".nav-link-text")?.textContent;
-      if (text) {
-        prepareTooltip(element, {
-          text,
-          placement: "right",
-          delay: TOOLTIP_DELAY,
-        });
-      }
+    if (!li || li.querySelector(".subnav-group")) {
+      continue;
+    }
+    const text = element.querySelector(".nav-link-text")?.textContent;
+    if (text) {
+      prepareTooltip(element, {
+        text,
+        placement: "right",
+        delay: TOOLTIP_DELAY,
+      });
     }
   }
 
