@@ -63,6 +63,8 @@ export default defineConfig(
           ],
         },
       ],
+      // module-level state in single-instance browser scripts is intended
+      "unicorn/no-top-level-assignment-in-function": "off",
       // getHTML() is not supported by jsdom and setHTML() is not baseline yet
       "unicorn/prefer-dom-node-html-methods": "off",
       "import-x/no-named-as-default": "off",
