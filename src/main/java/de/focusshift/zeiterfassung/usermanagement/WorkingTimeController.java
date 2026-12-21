@@ -9,9 +9,9 @@ import de.focusshift.zeiterfassung.security.oidc.CurrentOidcUser;
 import de.focusshift.zeiterfassung.settings.FederalStateSettings;
 import de.focusshift.zeiterfassung.settings.FederalStateSettingsService;
 import de.focusshift.zeiterfassung.timeclock.HasTimeClock;
-import de.focusshift.zeiterfassung.web.NotFoundException;
 import de.focusshift.zeiterfassung.workingtime.WorkingTime;
 import de.focusshift.zeiterfassung.workingtime.WorkingTimeId;
+import de.focusshift.zeiterfassung.workingtime.WorkingTimeNotFoundException;
 import de.focusshift.zeiterfassung.workingtime.WorkingTimeService;
 import org.slf4j.Logger;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -120,7 +120,7 @@ class WorkingTimeController implements HasTimeClock, HasLaunchpad, HasUserSearch
 
         final WorkingTime workingTime = allWorkingTimes.stream()
             .filter(candidate -> candidate.id().equals(workingTimeId)).findFirst()
-            .orElseThrow(() -> new NotFoundException("could not find working time with id=" + workingTimeIdValue));
+            .orElseThrow(() -> new WorkingTimeNotFoundException(workingTimeId));
 
         final WorkingTimeDto workingTimeDto = workingTimeToDto(workingTime);
 

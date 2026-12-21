@@ -760,7 +760,7 @@ class WorkTimeServiceImplTest {
             ));
 
             assertThatThrownBy(() -> sut.updateWorkingTime(workingTimeId, null, NONE, false, workdays))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(WorkingTimeNotFoundException.class);
         }
 
         @Test
@@ -1052,7 +1052,7 @@ class WorkTimeServiceImplTest {
         @Test
         void ensureDeleteWorkingTimeThrowsWhenWorkingTimeCannotBeFound() {
             final WorkingTimeId workingTimeId = new WorkingTimeId(UUID.randomUUID());
-            assertThatThrownBy(() -> sut.deleteWorkingTime(workingTimeId)).isInstanceOf(IllegalStateException.class);
+            assertThatThrownBy(() -> sut.deleteWorkingTime(workingTimeId)).isInstanceOf(WorkingTimeNotFoundException.class);
         }
 
         @Test

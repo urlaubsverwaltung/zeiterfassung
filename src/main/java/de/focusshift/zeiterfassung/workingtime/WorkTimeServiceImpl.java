@@ -127,7 +127,7 @@ class WorkTimeServiceImpl implements WorkingTimeService {
     public WorkingTime updateWorkingTime(WorkingTimeId workingTimeId, @Nullable LocalDate validFrom, FederalState federalState, @Nullable Boolean worksOnPublicHoliday, EnumMap<DayOfWeek, Duration> workdays) {
 
         final WorkingTimeEntity entity = repository.findById(workingTimeId.uuid())
-            .orElseThrow(() -> new IllegalStateException("could not find working-time with id=%s".formatted(workingTimeId)));
+            .orElseThrow(() -> new WorkingTimeNotFoundException(workingTimeId));
 
         if (entity.getValidFrom() == null) {
             LOG.info("ignore updating validFrom of very first workingTime={}", workingTimeId);
@@ -158,7 +158,7 @@ class WorkTimeServiceImpl implements WorkingTimeService {
     public boolean deleteWorkingTime(WorkingTimeId workingTimeId) {
 
         final WorkingTimeEntity toDelete = repository.findById(workingTimeId.uuid())
-            .orElseThrow(() -> new IllegalStateException("could not find WorkingTime=" + workingTimeId));
+            .orElseThrow(() -> new WorkingTimeNotFoundException(workingTimeId));
 
         if (toDelete.getValidFrom() == null) {
             LOG.info("cannot delete WorkingTime={} because it is the very first one.", workingTimeId);

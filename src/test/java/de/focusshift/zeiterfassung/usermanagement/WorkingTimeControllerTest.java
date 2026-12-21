@@ -11,6 +11,7 @@ import de.focusshift.zeiterfassung.user.UserId;
 import de.focusshift.zeiterfassung.user.UserIdComposite;
 import de.focusshift.zeiterfassung.workingtime.WorkingTime;
 import de.focusshift.zeiterfassung.workingtime.WorkingTimeId;
+import de.focusshift.zeiterfassung.workingtime.WorkingTimeNotFoundException;
 import de.focusshift.zeiterfassung.workingtime.WorkingTimeService;
 import de.focusshift.zeiterfassung.workingtime.WorksOnPublicHoliday;
 import org.junit.jupiter.api.BeforeEach;
@@ -573,6 +574,19 @@ class WorkingTimeControllerTest implements ControllerTest {
         final UserIdComposite userIdComposite = new UserIdComposite(new UserId("uuid"), new UserLocalId(42L));
 
         perform(get("/users/42/working-time/{workingTimeId}", UUID.randomUUID())
+            .with(oidcSubject(userIdComposite, List.of(ZEITERFASSUNG_USER, ZEITERFASSUNG_WORKING_TIME_EDIT_ALL)))
+        )
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void ensureDeleteUnknownWorkingTimeIsNotFound() throws Exception {
+
+        final UserIdComposite userIdComposite = new UserIdComposite(new UserId("uuid"), new UserLocalId(42L));
+        final WorkingTimeId workingTimeId = new WorkingTimeId(UUID.randomUUID());
+        when(workingTimeService.deleteWorkingTime(workingTimeId)).thenThrow(new WorkingTimeNotFoundException(workingTimeId));
+
+        perform(post(WORKING_TIME_DELETE_URL_TEMPLATE, 42L, workingTimeId.value())
             .with(oidcSubject(userIdComposite, List.of(ZEITERFASSUNG_USER, ZEITERFASSUNG_WORKING_TIME_EDIT_ALL)))
         )
             .andExpect(status().isNotFound());
