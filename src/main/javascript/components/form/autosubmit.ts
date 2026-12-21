@@ -17,24 +17,24 @@ export function initAutosubmit() {
 
     const target = event.target as HTMLElement;
     const autoSubmit = target.dataset.autoSubmit;
-    const autoSubmitDelay = Number(target.dataset.autoSubmitDelay ?? "0");
+    if (!autoSubmit) {
+      return;
+    }
 
-    if (autoSubmit) {
-      const button = document.querySelector(
-        "#" + autoSubmit,
-      ) as HTMLButtonElement;
-      if (button) {
-        const submit = () => button.click();
-        if (autoSubmitDelay) {
-          clearTimeout(keyupSubmit);
-          keyupSubmit = setTimeout(
-            submit,
-            autoSubmitDelay,
-          ) as unknown as number;
-        } else {
-          submit();
-        }
-      }
+    const button = document.querySelector(
+      "#" + autoSubmit,
+    ) as HTMLButtonElement;
+    if (!button) {
+      return;
+    }
+
+    const submit = () => button.click();
+    const autoSubmitDelay = Number(target.dataset.autoSubmitDelay ?? "0");
+    if (autoSubmitDelay) {
+      clearTimeout(keyupSubmit);
+      keyupSubmit = setTimeout(submit, autoSubmitDelay) as unknown as number;
+    } else {
+      submit();
     }
   });
 
@@ -45,17 +45,19 @@ export function initAutosubmit() {
       return;
     }
 
-    if ("autoSubmit" in target.dataset) {
-      const autoSubmit = target.dataset.autoSubmit ?? "";
-      const element = autoSubmit
-        ? (document.querySelector("#" + autoSubmit) as HTMLElement)
-        : (target.closest("form") as HTMLFormElement);
+    if (!("autoSubmit" in target.dataset)) {
+      return;
+    }
 
-      if (element instanceof HTMLFormElement) {
-        element.requestSubmit();
-      } else {
-        element.closest("form")!.requestSubmit(element);
-      }
+    const autoSubmit = target.dataset.autoSubmit ?? "";
+    const element = autoSubmit
+      ? (document.querySelector("#" + autoSubmit) as HTMLElement)
+      : (target.closest("form") as HTMLFormElement);
+
+    if (element instanceof HTMLFormElement) {
+      element.requestSubmit();
+    } else {
+      element.closest("form")!.requestSubmit(element);
     }
   });
 }
