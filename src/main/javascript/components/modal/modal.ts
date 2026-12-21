@@ -11,7 +11,7 @@ Progressively enhance the modal (see thymeleaf modal template).
 </ul>
 */
 export function enhanceModal() {
-  globalThis.addEventListener("popstate", () => {
+  addEventListener("popstate", () => {
     // given use case:
     // - user is on the default report page with url=/report
     // - user opens a timeEntry modal
