@@ -44,7 +44,7 @@ export function initAutosubmit() {
       event.defaultPrevented ||
       !("autoSubmit" in target.dataset) ||
       // `change` is not of interest for text inputs which are triggered by `keyup`
-      noTextInput(target)
+      isTextInput(target)
     ) {
       return;
     }
@@ -62,7 +62,7 @@ export function initAutosubmit() {
   });
 }
 
-function noTextInput(element: HTMLElement) {
+function isTextInput(element: HTMLElement) {
   return [
     "input[type='text']",
     "input[type='mail']",

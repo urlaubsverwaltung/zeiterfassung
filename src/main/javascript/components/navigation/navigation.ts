@@ -98,24 +98,26 @@ function isNavCollapsed(): boolean {
 Apply the collapsed state to the DOM (attribute, aria, tooltips) and persist it to the
 backend, but only when it actually changed.
 */
-function setNavCollapsed(collapsed: boolean) {
-  if (collapsed === isNavCollapsed()) {
+function setNavCollapsed(isCollapsed: boolean) {
+  if (isCollapsed === isNavCollapsed()) {
     return;
   }
-  applyNavState(collapsed);
-  persistNavCollapsed(collapsed);
+  applyNavState(isCollapsed);
+  persistNavCollapsed(isCollapsed);
 }
 
-function persistNavCollapsed(collapsed: boolean) {
-  void patchJson("/api/users/me/settings", { navigationCollapsed: collapsed });
+function persistNavCollapsed(isCollapsed: boolean) {
+  void patchJson("/api/users/me/settings", {
+    navigationCollapsed: isCollapsed,
+  });
 }
 
-function applyNavState(collapsed: boolean) {
+function applyNavState(isCollapsed: boolean) {
   const toggleButton = document.querySelector("#nav-toggle");
   if (!toggleButton) {
     return;
   }
-  if (collapsed) {
+  if (isCollapsed) {
     document.documentElement.setAttribute(NAV_COLLAPSED_ATTR, "");
     toggleButton.setAttribute("aria-expanded", "false");
     addTooltips();

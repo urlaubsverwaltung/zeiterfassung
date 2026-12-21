@@ -51,12 +51,12 @@ addEventListener("keyup", function (event) {
 });
 
 addEventListener("click", function (event) {
-  if (!childOfLanguage(event.target as HTMLElement)) {
+  if (!isChildOfLanguage(event.target as HTMLElement)) {
     focusManager.clean();
   }
 });
 
-function childOfLanguage(element: HTMLElement | undefined) {
+function isChildOfLanguage(element: HTMLElement | undefined) {
   return Boolean(element?.closest?.("#fieldset-language"));
 }
 
