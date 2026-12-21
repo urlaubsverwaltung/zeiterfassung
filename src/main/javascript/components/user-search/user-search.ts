@@ -45,8 +45,8 @@ export class UserSearch extends HTMLElement {
     const handleFrameRender = (event: TurboFrameRenderEvent) => {
       isLoading = false;
       this.#submitButton.classList.remove("button--loading");
-      const target = event.target as HTMLElement | null;
-      if (!target?.matches("[id=frame-users-suggestions]")) {
+      const target = event.target as HTMLElement;
+      if (!target.matches("[id=frame-users-suggestions]")) {
         return;
       }
 
