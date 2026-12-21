@@ -9,18 +9,6 @@ export class UserSearch extends HTMLElement {
   #cleanup = () => {};
   #popoverVisible = false;
 
-  get #searchInput(): HTMLInputElement {
-    return this.querySelector("input[type=search]")!;
-  }
-
-  get #submitButton(): HTMLButtonElement {
-    return this.querySelector("[type=submit]")!;
-  }
-
-  get #statusRegion(): HTMLElement {
-    return this.querySelector("[data-user-search-status]")!;
-  }
-
   connectedCallback() {
     let isLoading = false;
 
@@ -147,6 +135,18 @@ export class UserSearch extends HTMLElement {
 
   connectedMoveCallback() {
     // prevent connected/disconnected callbacks to be called when element is moved
+  }
+
+  get #searchInput(): HTMLInputElement {
+    return this.querySelector("input[type=search]")!;
+  }
+
+  get #submitButton(): HTMLButtonElement {
+    return this.querySelector("[type=submit]")!;
+  }
+
+  get #statusRegion(): HTMLElement {
+    return this.querySelector("[data-user-search-status]")!;
   }
 
   #showSuggestionsPopover() {
