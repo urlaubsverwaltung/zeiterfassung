@@ -42,6 +42,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -708,6 +709,39 @@ class TimeEntryViewHelperTest {
             sut.updateTimeEntryAndGetPrevious(currentOidcUser, timeEntryDto, bindingResult, model, redirectAttributes);
 
             verify(bindingResult).reject("time-entry.validation.timespan.locked");
+        }
+
+        @Test
+        void ensureUpdateValidationErrorWhenStoredTimespanIsLockedButNewOneIsNot() throws Exception {
+
+            final UserLocalId loggedInUserLocalId = new UserLocalId(42L);
+            final UserIdComposite loggedInUserIdComposite = new UserIdComposite(new UserId("user-id"), loggedInUserLocalId);
+
+            // moves the locked time entry out of the locked period
+            final TimeEntryDTO timeEntryDto = new TimeEntryDTO();
+            timeEntryDto.setId(1L);
+            timeEntryDto.setDate(LocalDate.parse("2025-03-14"));
+            timeEntryDto.setStart(LocalTime.parse("09:00"));
+            timeEntryDto.setEnd(LocalTime.parse("17:00"));
+            timeEntryDto.setComment("comment-new");
+            timeEntryDto.setBreak(false);
+
+            final TimeEntry storedTimeEntry = anyTimeEntry(loggedInUserIdComposite);
+            when(timeEntryService.findTimeEntry(new TimeEntryId(1L))).thenReturn(Optional.of(storedTimeEntry));
+            when(userSettingsProvider.zoneId()).thenReturn(UTC);
+            when(timeEntryLockService.isLocked(storedTimeEntry.start())).thenReturn(true);
+
+            final BindingResult bindingResult = mock(BindingResult.class);
+            when(bindingResult.hasErrors()).thenReturn(true);
+
+            final CurrentOidcUser currentOidcUser = anyCurrentOidcUser(loggedInUserLocalId);
+            final Model model = mock(Model.class);
+            final RedirectAttributes redirectAttributes = mock(RedirectAttributes.class);
+
+            sut.updateTimeEntryAndGetPrevious(currentOidcUser, timeEntryDto, bindingResult, model, redirectAttributes);
+
+            verify(bindingResult).reject("time-entry.validation.timespan.locked");
+            verify(timeEntryService, never()).updateTimeEntry(any(), any(), any(), any(), any(), anyBoolean());
         }
 
         @Test

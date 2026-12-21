@@ -1622,6 +1622,53 @@ class TimeEntryControllerTest implements ControllerTest {
             .hasRootCauseMessage("You are not allowed to access timeentries of user 1337");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {TIME_ENTRIES_EDIT_URL_TEMPLATE, "/timeentries/users/42/timeentry/{timeEntryId}"})
+    void ensureDeleteOfLockedTimeEntryIsForbidden(String urlTemplate) {
+
+        final UserIdComposite userIdComposite = new UserIdComposite(new UserId("batman"), new UserLocalId(42L));
+
+        final TimeEntryId timeEntryId = new TimeEntryId(1337L);
+        final TimeEntry timeEntry = anyTimeEntry(timeEntryId, userIdComposite);
+        when(timeEntryService.findTimeEntry(timeEntryId)).thenReturn(Optional.of(timeEntry));
+        when(timeEntryLockService.isLocked(timeEntry.start())).thenReturn(true);
+
+        assertThatThrownBy(() ->
+            perform(post(urlTemplate, timeEntryId.value())
+                .with(oidcSubject(userIdComposite, List.of(ZEITERFASSUNG_USER)))
+                .param("delete", ""))
+        )
+            .isInstanceOf(ServletException.class)
+            .hasCauseInstanceOf(AccessDeniedException.class)
+            .hasRootCauseMessage("You are not allowed to delete the locked timeEntry 1337.");
+
+        verify(timeEntryService, never()).deleteTimeEntry(any(TimeEntryId.class));
+    }
+
+    @Test
+    void ensureDeleteOfLockedTimeEntryIsAllowedForPrivilegedUser() throws Exception {
+
+        mockUserSettings(DayOfWeek.MONDAY);
+
+        final UserIdComposite userIdComposite = new UserIdComposite(new UserId("batman"), new UserLocalId(42L));
+
+        final TimeEntryId timeEntryId = new TimeEntryId(1337L);
+        final ZonedDateTime start = ZonedDateTime.parse("2022-09-28T20:30:00Z");
+        final ZonedDateTime end = ZonedDateTime.parse("2022-09-28T21:15:00Z");
+        final TimeEntry timeEntry = new TimeEntry(timeEntryId, userIdComposite, "", start, end, false);
+        when(timeEntryService.findTimeEntry(timeEntryId)).thenReturn(Optional.of(timeEntry));
+        when(timeEntryLockService.isLocked(start)).thenReturn(true);
+        when(timeEntryLockService.isUserAllowedToBypassLock(List.of(ZEITERFASSUNG_TIME_ENTRY_EDIT_ALL))).thenReturn(true);
+
+        perform(post(TIME_ENTRIES_EDIT_URL_TEMPLATE, timeEntryId.value())
+            .with(oidcSubject(userIdComposite, List.of(ZEITERFASSUNG_TIME_ENTRY_EDIT_ALL)))
+            .param("delete", "")
+        )
+            .andExpect(status().is3xxRedirection());
+
+        verify(timeEntryService).deleteTimeEntry(timeEntryId);
+    }
+
     @Test
     void ensureDeleteForOtherUser() throws Exception {
 
