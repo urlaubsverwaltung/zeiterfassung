@@ -1,0 +1,39 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.5.xsd">
+
+  <changeSet author="schneider" id="enable-row-level-security-on-revinfo">
+    <sql dbms="postgresql">
+      ALTER TABLE revinfo ENABLE ROW LEVEL SECURITY;
+      DROP POLICY IF EXISTS revinfo_tenant_isolation_policy ON revinfo;
+      CREATE POLICY revinfo_tenant_isolation_policy ON revinfo USING (tenant_id = current_setting('app.tenant_id')::VARCHAR);
+    </sql>
+  </changeSet>
+
+  <!-- time_entry_aud.tenant_id is not audited and always null, the revision carries the tenant -->
+  <changeSet author="schneider" id="enable-row-level-security-on-time-entry-aud">
+    <sql dbms="postgresql">
+      ALTER TABLE time_entry_aud ENABLE ROW LEVEL SECURITY;
+      DROP POLICY IF EXISTS time_entry_aud_tenant_isolation_policy ON time_entry_aud;
+      CREATE POLICY time_entry_aud_tenant_isolation_policy ON time_entry_aud USING (EXISTS (SELECT 1 FROM revinfo WHERE revinfo.id = time_entry_aud.rev));
+    </sql>
+  </changeSet>
+
+  <!-- tenant_user_authorities has no tenant_id, its tenant_user carries the tenant -->
+  <changeSet author="schneider" id="enable-row-level-security-on-tenant-user-authorities">
+    <sql dbms="postgresql">
+      ALTER TABLE tenant_user_authorities ENABLE ROW LEVEL SECURITY;
+      DROP POLICY IF EXISTS tenant_user_authorities_tenant_isolation_policy ON tenant_user_authorities;
+      CREATE POLICY tenant_user_authorities_tenant_isolation_policy ON tenant_user_authorities USING (EXISTS (SELECT 1 FROM tenant_user WHERE tenant_user.id = tenant_user_authorities.tenant_user_id));
+    </sql>
+  </changeSet>
+
+  <!-- admin tables, read and written only by the table owner of the admin datasource: without a policy the application user sees no rows -->
+  <changeSet author="schneider" id="enable-row-level-security-on-tenant-and-oidc-client">
+    <sql dbms="postgresql">
+      ALTER TABLE tenant ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE oidc_client ENABLE ROW LEVEL SECURITY;
+    </sql>
+  </changeSet>
+</databaseChangeLog>
