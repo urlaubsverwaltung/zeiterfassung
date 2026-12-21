@@ -19,12 +19,13 @@ export default {
     dir: paths.dist,
     format: "es",
     sourcemap: true,
-    manualChunks: {
-      "duet-date-picker": [
-        "@duetds/date-picker",
-        "@duetds/date-picker/custom-element",
-      ],
-      "date-fns": ["date-fns"],
+    manualChunks(id) {
+      if (/\/node_modules\/(@duetds\/date-picker|@stencil\/core)\//.test(id)) {
+        return "duet-date-picker";
+      }
+      if (id.includes("/node_modules/date-fns/")) {
+        return "date-fns";
+      }
     },
   },
   plugins: [
