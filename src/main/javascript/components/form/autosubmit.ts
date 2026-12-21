@@ -40,12 +40,12 @@ export function initAutosubmit() {
 
   document.addEventListener("change", function (event) {
     const target = event.target as HTMLElement;
-    if (event.defaultPrevented || noTextInput(target)) {
+    if (
+      event.defaultPrevented ||
+      !("autoSubmit" in target.dataset) ||
       // `change` is not of interest for text inputs which are triggered by `keyup`
-      return;
-    }
-
-    if (!("autoSubmit" in target.dataset)) {
+      noTextInput(target)
+    ) {
       return;
     }
 
