@@ -86,11 +86,6 @@ export class UserSearch extends HTMLElement {
       }
 
       const input = this.#searchInput;
-      const suggestions = [
-        ...(this.querySelectorAll(
-          "[data-user-search-suggestion]",
-        ) as unknown as HTMLElement[]),
-      ];
 
       if (event.key === "Escape") {
         event.preventDefault();
@@ -98,6 +93,12 @@ export class UserSearch extends HTMLElement {
         input.focus();
         return;
       }
+
+      const suggestions = [
+        ...(this.querySelectorAll(
+          "[data-user-search-suggestion]",
+        ) as unknown as HTMLElement[]),
+      ];
 
       if (!this.#popoverVisible || suggestions.length === 0) {
         return;
