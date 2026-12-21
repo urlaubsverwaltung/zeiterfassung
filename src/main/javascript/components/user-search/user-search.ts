@@ -81,11 +81,7 @@ export class UserSearch extends HTMLElement {
     };
 
     const handleThisKeydown = (event: KeyboardEvent) => {
-      if (
-        event.key !== "ArrowDown" &&
-        event.key !== "ArrowUp" &&
-        event.key !== "Escape"
-      ) {
+      if (!["ArrowDown", "ArrowUp", "Escape"].includes(event.key)) {
         return;
       }
 
