@@ -242,18 +242,14 @@ function ensureMigratedTitle(anchor: HTMLElement): void {
 }
 
 function closestTooltipAnchor(
-  element: HTMLElement | null,
+  element: HTMLElement | undefined,
 ): HTMLElement | undefined {
-  if (!element) {
-    return undefined;
-  }
-  if (
-    element.getAttribute &&
-    (element.getAttribute("title") || element.dataset?.title)
-  ) {
-    return element;
-  }
-  return closestTooltipAnchor(element.parentElement);
+  // event target could be the document, which has no closest method
+  return (
+    element?.closest?.<HTMLElement>(
+      "[title]:not([title='']), [data-title]:not([data-title=''])",
+    ) ?? undefined
+  );
 }
 
 /**

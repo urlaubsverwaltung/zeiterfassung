@@ -56,14 +56,8 @@ addEventListener("click", function (event) {
   }
 });
 
-function childOfLanguage(element: HTMLElement | null | undefined) {
-  if (!element) {
-    return false;
-  }
-  if (element.matches("#fieldset-language")) {
-    return true;
-  }
-  return childOfLanguage(element.parentElement);
+function childOfLanguage(element: HTMLElement | undefined) {
+  return Boolean(element?.closest?.("#fieldset-language"));
 }
 
 function createFocusManager() {
