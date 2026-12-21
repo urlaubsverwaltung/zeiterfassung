@@ -52,15 +52,12 @@ describe("modal", () => {
       .mockImplementation((event, handler) => {
         if (event === "click") {
           clickListener = handler as Listener<MouseEvent>;
-        }
-        if (event === "keyup") {
+        } else if (event === "keyup") {
           keyupListener = handler as Listener<KeyboardEvent>;
-        }
-        if (event === "turbo:before-frame-render") {
+        } else if (event === "turbo:before-frame-render") {
           turboBeforeFrameRenderListener =
             handler as Listener<TurboBeforeFrameRenderEvent>;
-        }
-        if (event === "turbo:frame-render") {
+        } else if (event === "turbo:frame-render") {
           turboFrameRenderListener = handler as Listener<TurboFrameRenderEvent>;
         }
       });
