@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Break rules</title>
+  </head>
+  <body>
+    <span
+      th:fragment="violation-icon(messageKey)"
+      th:if="${messageKey != null}"
+      class="inline-flex items-center content-center text-amber-600 dark:text-amber-400"
+      th:title="#{${messageKey}}"
+      data-testid="break-violation-hint"
+    >
+      <svg
+        th:replace="~{icons/triangle-alert::svg(className='w-4 h-4')}"
+        aria-hidden="true"
+      ></svg>
+      <span class="sr-only" th:text="#{${messageKey}}"
+        >Pausenregel verletzt</span
+      >
+    </span>
+    <!--/* a button to show the tooltip on keyboard focus, too */-->
+    <button
+      th:fragment="deduction(deduction, messageKey)"
+      th:if="${deduction != null}"
+      type="button"
+      class="inline-block cursor-help text-left"
+      data-testid="break-deduction"
+    >
+      <span
+        class="tabular-nums underline decoration-dotted underline-offset-2"
+        th:text="#{${messageKey}(${deduction})}"
+        >-30 Min. autom. Pausenabzug</span
+      >
+      <z-tooltip
+        class="tooltip--text"
+        data-testid="break-deduction-explanation"
+      >
+        <!--/* only phrasing content: the fragment is rendered within p elements */-->
+        <span
+          class="block font-bold"
+          th:text="#{break-deduction.explanation.title}"
+        >
+          Fehlende Mindestpause nach ArbZG §4
+        </span>
+        <span
+          class="mt-1 block pl-3 -indent-3"
+          th:text="${'• ' + #messages.msg('break-deduction.explanation.six-hours')}"
+        >
+          • mehr als 6 Std. Arbeit: 30 Min.
+        </span>
+        <span
+          class="block pl-3 -indent-3"
+          th:text="${'• ' + #messages.msg('break-deduction.explanation.nine-hours')}"
+        >
+          • mehr als 9 Std. Arbeit: 45 Min.
+        </span>
+        <span
+          class="mt-1 block"
+          th:text="#{break-deduction.explanation.credited}"
+        >
+          Angerechnet werden Pausen und Lücken ab 15 Min.
+        </span>
+        <span class="block" th:text="#{break-deduction.explanation.capped}">
+          Der Abzug senkt die Arbeitszeit nicht unter 6 bzw. 9 Std.
+        </span>
+      </z-tooltip>
+    </button>
+  </body>
+</html>

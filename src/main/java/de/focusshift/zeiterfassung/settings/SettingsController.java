@@ -30,6 +30,7 @@ import java.util.Optional;
 import static de.focusshift.zeiterfassung.search.UserSearchViewHelper.USER_SEARCH_QUERY_PARAM;
 import static de.focusshift.zeiterfassung.settings.FederalStateSelectDtoFactory.federalStateSelectDto;
 import static de.focusshift.zeiterfassung.web.HotwiredTurboConstants.TURBO_FRAME_HEADER;
+import static java.lang.Boolean.TRUE;
 import static java.util.Objects.requireNonNullElse;
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
@@ -67,9 +68,11 @@ class SettingsController implements HasLaunchpad, HasTimeClock, HasUserSearch {
         final FederalStateSettings federalStateSettings = settingsService.getFederalStateSettings();
         final LockTimeEntriesSettings lockTimeEntriesSettings = settingsService.getLockTimeEntriesSettings();
         final Optional<SubtractBreakFromTimeEntrySettings> subtractBreakFromTimeEntrySettings = settingsService.getSubtractBreakFromTimeEntrySettings();
-        final SettingsDto settingsDto = toSettingsDto(federalStateSettings, lockTimeEntriesSettings, subtractBreakFromTimeEntrySettings.orElse(null));
+        final AutomaticBreakDeductionSettings automaticBreakDeductionSettings = settingsService.getAutomaticBreakDeductionSettings()
+            .orElse(AutomaticBreakDeductionSettings.DISABLED);
+        final SettingsDto settingsDto = toSettingsDto(federalStateSettings, lockTimeEntriesSettings, subtractBreakFromTimeEntrySettings.orElse(null), automaticBreakDeductionSettings);
 
-        prepareModel(model, locale, settingsDto);
+        prepareModel(model, locale, settingsDto, irrevocableAutomaticBreakDeduction());
 
         return "settings/settings";
     }
@@ -83,17 +86,20 @@ class SettingsController implements HasLaunchpad, HasTimeClock, HasUserSearch {
         Locale locale
     ) {
 
+        // activation and date of an irrevocable deduction are not part of the form anymore, they are kept as they are
+        final Optional<AutomaticBreakDeductionSettings> irrevocableAutomaticBreakDeduction = irrevocableAutomaticBreakDeduction();
+
         settingsDtoValidator.validate(settingsDto, bindingResult);
 
         final Boolean subtractBreakFromTimeEntryIsActive = settingsDto.subtractBreakFromTimeEntryIsActive();
 
         if (preview.isPresent()) {
-            prepareModel(model, locale, settingsDto);
+            prepareModel(model, locale, settingsDto, irrevocableAutomaticBreakDeduction);
             return new ModelAndView("settings/settings", model.asMap(), OK);
         }
 
         if (bindingResult.hasErrors()) {
-            prepareModel(model, locale, settingsDto);
+            prepareModel(model, locale, settingsDto, irrevocableAutomaticBreakDeduction);
             return new ModelAndView("settings/settings", model.asMap(), UNPROCESSABLE_CONTENT);
         }
 
@@ -116,6 +122,22 @@ class SettingsController implements HasLaunchpad, HasTimeClock, HasUserSearch {
             settingsService.updateSubtractBreakFromTimeEntrySettings(subtractBreakFromTimeEntryIsActive, timestamp);
         }
 
+        final boolean breakViolationHintsActive = TRUE.equals(settingsDto.breakViolationHintsActive());
+        if (irrevocableAutomaticBreakDeduction.isPresent()) {
+            final AutomaticBreakDeductionSettings irrevocable = irrevocableAutomaticBreakDeduction.get();
+            settingsService.updateAutomaticBreakDeductionSettings(true, irrevocable.enabledTimestamp().orElseThrow(), breakViolationHintsActive);
+        } else {
+            final LocalDate automaticBreakDeductionDate = settingsDto.automaticBreakDeductionActiveDate();
+            final Instant automaticBreakDeductionTimestamp = automaticBreakDeductionDate == null
+                ? null
+                : automaticBreakDeductionDate.atStartOfDay(userSettingsProvider.zoneId()).toInstant();
+            settingsService.updateAutomaticBreakDeductionSettings(
+                TRUE.equals(settingsDto.automaticBreakDeductionIsActive()),
+                automaticBreakDeductionTimestamp,
+                breakViolationHintsActive
+            );
+        }
+
         return new ModelAndView("redirect:/settings");
     }
 
@@ -132,8 +154,24 @@ class SettingsController implements HasLaunchpad, HasTimeClock, HasUserSearch {
         );
     }
 
-    private void prepareModel(Model model, Locale locale, SettingsDto settingsDto) {
+    /**
+     * @return the automatic break deduction settings, when activation and date cannot be changed anymore
+     */
+    private Optional<AutomaticBreakDeductionSettings> irrevocableAutomaticBreakDeduction() {
+        return settingsService.getAutomaticBreakDeductionSettings()
+            .filter(AutomaticBreakDeductionSettings::active)
+            .filter(settings -> {
+                final ZoneId zoneId = userSettingsProvider.zoneId();
+                return settings.isIrrevocable(LocalDate.now(clock.withZone(zoneId)), zoneId);
+            });
+    }
+
+    private void prepareModel(Model model, Locale locale, SettingsDto settingsDto,
+                              Optional<AutomaticBreakDeductionSettings> irrevocableAutomaticBreakDeduction) {
         model.addAttribute(ATTRIBUTE_NAME_SETTINGS, settingsDto);
+        model.addAttribute("automaticBreakDeductionIrrevocableSince", irrevocableAutomaticBreakDeduction
+            .flatMap(settings -> settings.enabledDate(userSettingsProvider.zoneId()))
+            .orElse(null));
         model.addAttribute("federalStateSelect", federalStateSelectDto(settingsDto.federalState()));
         model.addAttribute("timeslotLockedExampleDate", getTimeslotLockedExampleDate(settingsDto, locale));
     }
@@ -141,7 +179,8 @@ class SettingsController implements HasLaunchpad, HasTimeClock, HasUserSearch {
     private SettingsDto toSettingsDto(
         FederalStateSettings federalStateSettings,
         LockTimeEntriesSettings lockTimeEntriesSettings,
-        @Nullable SubtractBreakFromTimeEntrySettings subtractBreakFromTimeEntrySettings
+        @Nullable SubtractBreakFromTimeEntrySettings subtractBreakFromTimeEntrySettings,
+        AutomaticBreakDeductionSettings automaticBreakDeductionSettings
     ) {
 
         final ZoneId userZoneId = userSettingsProvider.zoneId();
@@ -162,7 +201,10 @@ class SettingsController implements HasLaunchpad, HasTimeClock, HasUserSearch {
             lockTimeEntriesSettings.lockingIsActive(),
             lockTimeEntriesDaysInPast > -1 ? String.valueOf(lockTimeEntriesDaysInPast) : null,
             subtractBreakFromTimeEntryIsActive,
-            subtractBreakFromTimeEntryIsActiveDate
+            subtractBreakFromTimeEntryIsActiveDate,
+            automaticBreakDeductionSettings.active(),
+            automaticBreakDeductionSettings.enabledDate(userZoneId).orElse(null),
+            automaticBreakDeductionSettings.violationHintsActive()
         );
     }
 

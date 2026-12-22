@@ -35,6 +35,24 @@ class ReportDayTest {
     private static final ZoneId ZONE_ID_BERLIN = ZoneId.of("Europe/Berlin");
 
     @Test
+    void breakDeductionOfAllUsers() {
+        final UserIdComposite batman = new UserIdComposite(new UserId("batman"), new UserLocalId(1L));
+        final UserIdComposite robin = new UserIdComposite(new UserId("robin"), new UserLocalId(2L));
+
+        final ReportDay reportDay = new ReportDay(LocalDate.of(2025, 2, 28), false, Map.of(), Map.of(), Map.of(), Map.of(),
+            Map.of(batman, Duration.ofMinutes(30), robin, Duration.ofMinutes(15)));
+
+        assertThat(reportDay.breakDeduction()).isEqualTo(Duration.ofMinutes(45));
+    }
+
+    @Test
+    void noBreakDeductionByDefault() {
+        final ReportDay reportDay = new ReportDay(LocalDate.of(2025, 2, 28), false, Map.of(), Map.of(), Map.of(), Map.of());
+
+        assertThat(reportDay.breakDeduction()).isZero();
+    }
+
+    @Test
     void reportDayEntries() {
         final UserId batmanId = new UserId("uuid");
         final UserLocalId batmanLocalId = new UserLocalId(1337L);

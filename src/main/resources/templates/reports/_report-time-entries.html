@@ -91,6 +91,14 @@
                 40:00 </span
               >)
             </p>
+            <p
+              th:if="${day.breakDeduction != null}"
+              class="basis-full text-right text-xs"
+            >
+              <span
+                th:replace="~{fragments/break-rules::deduction(${day.breakDeduction}, 'break-deduction.total')}"
+              ></span>
+            </p>
           </div>
 
           <th:block th:if="${hasEntries || hasAbsences}">

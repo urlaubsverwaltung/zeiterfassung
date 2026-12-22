@@ -6,6 +6,7 @@ import de.focusshift.zeiterfassung.workduration.WorkDuration;
 import de.focusshift.zeiterfassung.workingtime.PlannedWorkingHours;
 import de.focusshift.zeiterfassung.workingtime.WorkingTimeCalendar;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -26,6 +27,8 @@ import static java.util.stream.Collectors.toMap;
  * @param reportDayEntriesByUser    {@linkplain ReportDayEntry entries} for all relevant users
  * @param workDurationByUser        calculated {@linkplain WorkDuration} for all relevant users
  * @param detailDayAbsencesByUser   {@linkplain ReportDayAbsence absences} for all relevant users
+ * @param breakDeductionByUser      automatically deducted mandatory break for all relevant users,
+ *                                  already subtracted from {@code workDurationByUser}
  */
 public record ReportDay(
     LocalDate date,
@@ -33,8 +36,27 @@ public record ReportDay(
     Map<UserIdComposite, WorkingTimeCalendar> workingTimeCalendarByUser,
     Map<UserIdComposite, List<ReportDayEntry>> reportDayEntriesByUser,
     Map<UserIdComposite, WorkDuration> workDurationByUser,
-    Map<UserIdComposite, List<ReportDayAbsence>> detailDayAbsencesByUser
+    Map<UserIdComposite, List<ReportDayAbsence>> detailDayAbsencesByUser,
+    Map<UserIdComposite, Duration> breakDeductionByUser
 ) implements HasWorkDurationByUser {
+
+    public ReportDay(
+        LocalDate date,
+        boolean locked,
+        Map<UserIdComposite, WorkingTimeCalendar> workingTimeCalendarByUser,
+        Map<UserIdComposite, List<ReportDayEntry>> reportDayEntriesByUser,
+        Map<UserIdComposite, WorkDuration> workDurationByUser,
+        Map<UserIdComposite, List<ReportDayAbsence>> detailDayAbsencesByUser
+    ) {
+        this(date, locked, workingTimeCalendarByUser, reportDayEntriesByUser, workDurationByUser, detailDayAbsencesByUser, Map.of());
+    }
+
+    /**
+     * @return sum of the automatically deducted breaks of all users, already subtracted from {@link #workDuration()}
+     */
+    public Duration breakDeduction() {
+        return breakDeductionByUser.values().stream().reduce(Duration.ZERO, Duration::plus);
+    }
 
     public List<ReportDayEntry> reportDayEntries() {
         return reportDayEntriesByUser.values().stream().flatMap(Collection::stream).toList();
